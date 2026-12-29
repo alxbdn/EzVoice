@@ -2,8 +2,10 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open } from "@tauri-apps/plugin-dialog";
 import { Chat } from "./chat";
-import { isFrench, type Key, t } from "./i18n";
+import { Dictation } from "./dictation";
+import { errorText, isFrench, type Key, t } from "./i18n";
 import { icon } from "./icons";
+import { clockText } from "./length";
 import { Panel } from "./panel";
 import { Player } from "./player";
 import { LANGUAGES, loadSettings } from "./settings";
@@ -14,6 +16,8 @@ const invite = byId("invite");
 const composer = byId<HTMLFormElement>("composer");
 const text = byId<HTMLTextAreaElement>("text");
 const send = byId<HTMLButtonElement>("send");
+const dictate = byId<HTMLButtonElement>("dictate");
+const hearing = byId("hearing");
 const makeAll = byId<HTMLButtonElement>("make-all");
 const settings = loadSettings();
 const player = new Player();
@@ -28,6 +32,7 @@ text.placeholder = t("textHint");
 text.setAttribute("aria-label", t("textHint"));
 byId("choose").append(icon("attach"));
 send.append(icon("send"));
+dictate.append(icon("microphone"));
 
 const panel: Panel = new Panel(settings, {
   voices: () => chat.showVoices(), language: () => chat.changeLanguage(), speed: () => chat.changeSpeed(), sample: () => player.stop(),
@@ -54,8 +59,46 @@ function write(added: string): void {
   text.focus();
 }
 
-composer.addEventListener("submit", (event) => {
+let since = 0;
+const dictation = new Dictation({
+  state: (state) => {
+    since = Date.now();
+    dictate.classList.toggle("on", state === "listening");
+    dictate.disabled = state === "writing";
+    dictate.title = t(state === "listening" ? "stopDictation" : "dictate");
+    dictate.setAttribute("aria-label", dictate.title);
+    dictate.style.removeProperty("--level");
+    hearing.hidden = state === "idle";
+    hearing.classList.remove("failed");
+    hearing.textContent = state === "listening" ? t("listening", { time: clockText(0) }) : t("writing");
+  },
+  level: (level) => {
+    dictate.style.setProperty("--level", String(Math.min(1, Math.sqrt(level) * 2)));
+    hearing.textContent = t("listening", { time: clockText((Date.now() - since) / 1000) });
+  },
+  text: (heard) => {
+    text.value = text.value && !/\s$/.test(text.value) ? `${text.value} ${heard}` : text.value + heard;
+    text.scrollTop = text.scrollHeight;
+    send.disabled = false;
+  },
+  failed: (error) => setTimeout(() => {
+    hearing.hidden = false;
+    hearing.classList.add("failed");
+    hearing.textContent = errorText(error);
+  }),
+});
+
+function toggleDictation(): void {
+  player.stop();
+  panel.stopSample();
+  if (dictation.state === "idle") dictation.start();
+  else void dictation.stop();
+  text.focus();
+}
+
+composer.addEventListener("submit", async (event) => {
   event.preventDefault();
+  await dictation.stop();
   if (!text.value.trim()) return;
   panel.stopSample();
   chat.add({ text: text.value.trim() }, true);
@@ -67,6 +110,13 @@ text.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
   event.preventDefault();
   composer.requestSubmit();
+});
+dictate.addEventListener("click", toggleDictation);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") dictation.forget();
+  if (event.key.toLowerCase() !== "d" || !event.ctrlKey || dictate.hidden || dictate.disabled) return;
+  event.preventDefault();
+  if (!event.repeat) toggleDictation();
 });
 makeAll.addEventListener("click", () => { for (const message of chat.waiting) message.make(); });
 byId("choose").addEventListener("click", async () => {
@@ -88,4 +138,5 @@ void getCurrentWebview().onDragDropEvent(({ payload }) => {
 
 text.focus();
 void invoke<string[]>("languages").then((ready) => panel.show(LANGUAGES.filter((code) => ready.includes(code))));
+void invoke<boolean>("can_dictate").then((ready) => { dictate.hidden = !ready; });
 void invoke<string[]>("files_given").then(addFiles);

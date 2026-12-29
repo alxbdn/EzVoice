@@ -6,7 +6,7 @@
 
 **Turn a text, a PDF or a book into an MP3, on Windows.**
 
-Write, paste or drop a text, hear it, then make the MP3. Fourteen voices in seven languages.<br>
+Write, dictate, paste or drop a text, hear it, then make the MP3. Fourteen voices in seven languages.<br>
 Everything runs on your computer: no account, no subscription, no cloud, no telemetry.
 
 [![Platform](https://img.shields.io/badge/platform-Windows-informational?style=flat-square)](#build-from-source)
@@ -30,6 +30,7 @@ Everything runs on your computer: no account, no subscription, no cloud, no tele
 ## Features
 
 - **Preview**: hear the start of your own text with each voice before you make the MP3
+- **Dictation**: speak in one of the 25 languages that it knows, and the words are written for you, with their punctuation
 - **Files**: `.txt`, `.md`, `.pdf` and DRM-free `.epub`. Drop them on the window, choose them, or write a text
 - **Scanned PDFs**: the text recognition of Windows reads pages that are only pictures
 - **Clean reading of PDFs**: the text is read in the order of the columns, without headers, page numbers and footnotes
@@ -60,7 +61,7 @@ The names are not the names of the people who recorded the voices. Do not use th
 ## Security and privacy
 
 - No account, no analytics, no telemetry, and no network connection: see the [privacy policy](.github/PRIVACY.md)
-- The speech models run on your processor. No text is sent anywhere
+- The speech models run on your processor. No text and no sound is sent anywhere
 - The window cannot reach the network, and it can only ask for `.txt`, `.md`, `.pdf` and `.epub` files
 
 Every push, every pull request and every week, GitHub Actions checks the code:
@@ -86,7 +87,7 @@ npm run tauri dev      # run in development
 npm run tauri build    # build the release app
 ```
 
-`npm run voices` downloads about 1.5 GB from Hugging Face, checks each file, and makes the models smaller. The app then needs about 950 MB. To leave out a language, delete its folder in `src-tauri/voices/` before you build.
+`npm run voices` downloads about 2.2 GB from Hugging Face, checks each file, and makes the models of the voices smaller. The app then needs about 1.6 GB. To leave out a language, delete its folder in `src-tauri/voices/` before you build. To leave out the dictation, delete `encoder.onnx` in `src-tauri/dictation/`: the microphone button then stays hidden.
 
 The interface lives in `src/`, the app in `src-tauri/`, and the speech engine in `src-tauri/voice/`. Before you open a pull request, run the checks that CI runs: [CONTRIBUTING.md](.github/CONTRIBUTING.md) lists them.
 
@@ -100,7 +101,7 @@ EzVoice is free. If it saves you time, you can [buy me a coffee](https://www.buy
 
 ## Credits and license
 
-The speech models are [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) by Kyutai, under CC BY 4.0. The voices come from the Unmute Voice Donation Project, the CML-TTS Dataset and Kyutai: [NOTICE.txt](src-tauri/voices/NOTICE.txt) lists the source of each one. The MP3 files are made with [LAME](https://lame.sourceforge.io/) (LGPL).
+The speech models are [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) by Kyutai, under CC BY 4.0. The voices come from the Unmute Voice Donation Project, the CML-TTS Dataset and Kyutai: [NOTICE.txt](src-tauri/voices/NOTICE.txt) lists the source of each one. The dictation is [Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra) by Moondream, made from Parakeet TDT 0.6B v3 by NVIDIA, under CC BY 4.0: see its [NOTICE.txt](src-tauri/dictation/NOTICE.txt). The MP3 files are made with [LAME](https://lame.sourceforge.io/) (LGPL).
 
 The PDF and EPUB reading comes from [EzReader](https://github.com/alxbdn/EzReader), a PDF reader and editor that started as a fork of [PDF Rider](https://github.com/pleymor/pdf-rider) by pleymor. PDF rendering uses [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla.
 

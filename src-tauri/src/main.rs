@@ -1,14 +1,18 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod dictation;
+mod microphone;
 mod mp3;
 mod ocr;
 mod stretch;
 
+use dictation::{Dictations, Heard};
 use ezvoice_engine::engine::SAMPLE_RATE;
 use ezvoice_engine::language::Language;
 use ezvoice_engine::narrator::{extracts, lines_of_pages, lines_of_text, Extract, Line, Narrator, Voices};
 use ezvoice_engine::pack::Pack;
 use ezvoice_engine::source::decode;
+use ezvoice_engine::transcriber::is_ready;
 use mp3::Encoder;
 use serde::{Deserialize, Serialize};
 use std::os::windows::process::CommandExt;
@@ -29,6 +33,7 @@ struct Studio {
     narrator: Mutex<Option<Arc<Narrator>>>,
     cancelled: AtomicBool,
     previews: AtomicUsize,
+    dictations: Dictations,
     made: Mutex<Vec<PathBuf>>,
 }
 
@@ -219,6 +224,28 @@ fn cancel_mp3(studio: State<Studio>) {
     studio.cancelled.store(true, Ordering::Relaxed);
 }
 
+fn dictation_folder(app: &AppHandle) -> Outcome<PathBuf> {
+    Ok(app.path().resource_dir().map_err(|error| error.to_string())?.join("dictation"))
+}
+
+#[tauri::command(async)]
+fn can_dictate(app: AppHandle) -> Outcome<bool> {
+    Ok(is_ready(&dictation_folder(&app)?))
+}
+
+#[tauri::command(async)]
+fn dictate(app: AppHandle, studio: State<Studio>, id: u64, heard: Channel<Heard>) -> Outcome<()> {
+    let threads = threads();
+    studio.dictations.run(id, &dictation_folder(&app)?, threads, &|news| {
+        let _ = heard.send(news);
+    })
+}
+
+#[tauri::command]
+fn stop_dictation(studio: State<Studio>, id: u64, forget: bool) {
+    studio.dictations.stop(id, forget);
+}
+
 fn explorer(studio: &Studio, path: &Path, option: &str) -> Outcome<()> {
     let made = studio.made.lock().unwrap_or_else(PoisonError::into_inner).iter().any(|known| known == path);
     if !made || !path.is_file() {
@@ -241,8 +268,12 @@ fn show_in_folder(studio: State<Studio>, path: PathBuf) -> Outcome<()> {
     explorer(&studio, &path, "/select,")
 }
 
+fn threads() -> usize {
+    std::thread::available_parallelism().map_or(1, |count| count.get()).min(MOST_THREADS)
+}
+
 fn main() {
-    xn::set_num_threads(std::thread::available_parallelism().map_or(1, |count| count.get()).min(MOST_THREADS));
+    xn::set_num_threads(threads());
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(Studio::default())
@@ -258,6 +289,9 @@ fn main() {
             stop_preview,
             make_mp3,
             cancel_mp3,
+            can_dictate,
+            dictate,
+            stop_dictation,
             listen,
             show_in_folder
         ])

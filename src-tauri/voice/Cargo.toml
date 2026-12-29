@@ -8,6 +8,7 @@ publish = false
 [dependencies]
 half = "2.7"
 lingua = { version = "1.8.0", default-features = false, features = ["dutch", "english", "french", "german", "italian", "portuguese", "spanish"] }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "api-17", "download-binaries", "tls-native"] }
 ptts = { version = "0.10.2", features = ["hf"] }
 regex = "1"
 serde = { version = "1", features = ["derive"] }
