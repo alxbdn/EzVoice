@@ -25,6 +25,7 @@ function open() {
   const player = { play: vi.fn(async () => {}), stop: vi.fn() };
   const maker: InstanceType<typeof Maker> = new Maker(editor, settings, player, new Jobs(byId("latest-files"), byId("progress")), vi.fn());
   const translation: InstanceType<typeof Translation> = new Translation(editor, settings, vi.fn());
+  translation.allow(true);
   return { editor, player, settings, translation };
 }
 
@@ -140,6 +141,18 @@ test("a failed translation says why and keeps the text", async () => {
   expect(text().value).toBe("Bonjour.");
   expect(byId("reading").textContent).toContain("boom");
   expect(byId("reading").classList.contains("failed")).toBe(true);
+});
+
+test("without its model, the button stays in its place and says that the translation comes later", () => {
+  const { translation } = open();
+  const button = byId<HTMLButtonElement>("translate");
+  translation.allow(false);
+  type("Bonjour.");
+  expect([button.hidden, button.disabled, button.hasAttribute("popovertarget")]).toEqual([false, false, false]);
+  button.click();
+  expect([byId("reading").textContent, text().value, answers.length]).toEqual(["Translation is coming soon.", "Bonjour.", 0]);
+  translation.allow(true);
+  expect(button.getAttribute("popovertarget")).toBe("translate-into");
 });
 
 test("the menu offers the installed languages, except the one of the text", () => {

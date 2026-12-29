@@ -22,7 +22,7 @@ EzVoice saves your settings on your computer only: the language, the voice of ea
 
 ## Network access
 
-EzVoice makes no network connection. The speech models and the translation model are part of the app and run on your processor.
+EzVoice makes no network connection. The speech models are part of the app, and so is the translation model if you add it. They run on your processor.
 
 ## Windows features
 

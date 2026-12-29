@@ -20,7 +20,7 @@ In the report of Tencent, the 1.8B model gets 88 points between English and othe
 
 - The engine that already runs the voices (`xn`) also runs this model. There is no new crate and no new build tool.
 - The model gets the passage before as an earlier turn of the conversation. Without it, "elle lui raconte" loses the gender of the person. As a hint inside the request, it sometimes came back in the translation.
-- The voices, the dictation and the translation take about 2.7 GB. An NSIS installer cannot be larger than 2 GB, so the translation is optional: `npm run voices -- --translation` downloads it, and its button is hidden when a file is missing.
+- The voices, the dictation and the translation take about 2.7 GB. An NSIS installer cannot be larger than 2 GB, so the translation is optional: `npm run voices -- --translation` downloads it, and its button only says "coming soon" when a file is missing.
 - The model uses about 1.4 GB of memory. It is loaded for the first translation and leaves the memory after five minutes without one.
 - A page takes about a minute on a desktop processor, and a novel takes hours. So a long text is translated at its start only, and the rest is translated when the MP3 is made.
 - Idioms are often translated word for word, and a name of a job can still change its gender.
