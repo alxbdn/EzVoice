@@ -10,6 +10,18 @@ The words EzVoice uses for what goes in, what comes out, and what speaks.
 What the person gives to EzVoice: a file, or a text typed or pasted in the window.
 _Avoid_: Document, input
 
+**Message**:
+A **Source** in the conversation, with the answer of EzVoice under it: the **Voices** to hear, and the MP3 files made from it.
+_Avoid_: Card, chat bubble
+
+**Extract**:
+The first sentences of a **Source** in one language, 300 characters at most. A **Source** in two languages has two extracts.
+_Avoid_: Sample, excerpt
+
+**Preview**:
+The sound of an **Extract**, played in the window. It is not saved.
+_Avoid_: Sample, demo
+
 **Job**:
 The work that turns one **Source** into one MP3. Jobs run one after the other.
 _Avoid_: Task, conversion
