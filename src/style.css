@@ -76,7 +76,7 @@ main { height: 100%; display: grid; gap: 16px; padding: 16px; grid-template: "sh
 #folder { display: flex; gap: 4px; }
 #folder .btn { flex: 1; min-width: 0; justify-content: flex-start; }
 #folder .btn span { overflow: hidden; text-overflow: ellipsis; }
-#preview .line-icon, #translate:not([popovertarget]) .line-icon { fill: currentColor; stroke-width: 1; }
+#preview .line-icon, #translate.running .line-icon { fill: currentColor; stroke-width: 1; }
 #preview.loading .line-icon { animation: wait 0.8s ease-in-out infinite alternate; }
 footer { grid-area: footer; min-width: 0; }
 #name-field { display: flex; align-items: center; gap: 4px; height: 32px; margin-bottom: 8px; padding: 0 10px; border: 1px solid var(--input); border-radius: 6px; box-shadow: var(--shadow-xs); color: var(--muted-foreground); }

@@ -31,7 +31,7 @@ Everything runs on your computer: no account, no subscription, no cloud, no tele
 
 - **Preview**: hear the start of your own text, 30 seconds at most, before you make the MP3
 - **Dictation**: speak in one of the 25 languages that it knows, and the words are written for you, with their punctuation
-- **Translation**, as an option: from one of the seven languages to another, on your computer. You can read and correct the translation before you hear it
+- **Translation**, coming soon: the installer cannot hold its model yet, so its button only says so. If you build the app yourself, you can [add the model](#build-from-source)
 - **Files**: `.txt`, `.md`, `.pdf` and DRM-free `.epub`. Drop one on the window or choose it. Its text opens in the window, where you can change it. You can also write or paste a text
 - **Scanned PDFs**: the text recognition of Windows reads pages that are only pictures
 - **Clean reading of PDFs**: the text is read in the order of the columns, without headers, page numbers and footnotes
@@ -91,7 +91,7 @@ npm run tauri build    # build the release app
 
 `npm run voices` downloads about 2.2 GB from Hugging Face, checks each file, and makes the models of the voices smaller. The app then needs about 1.6 GB. To leave out a language, delete its folder in `src-tauri/voices/` before you build. To leave out the dictation, delete `encoder.onnx` in `src-tauri/dictation/`: the microphone button then stays hidden.
 
-To add the translation, run `npm run voices -- --translation`: it downloads 1.1 GB more. Without its files, the Translate button stays hidden. An installer cannot be larger than 2 GB, so it cannot hold the voices, the dictation and the translation together.
+To add the translation, run `npm run voices -- --translation`: it downloads 1.1 GB more. Without its files, the Translate button only says that the translation is coming soon. An installer cannot be larger than 2 GB, so it cannot hold the voices, the dictation and the translation together.
 
 The interface lives in `src/`, the app in `src-tauri/`, and the speech engine in `src-tauri/voice/`. Before you open a pull request, run the checks that CI runs: [CONTRIBUTING.md](.github/CONTRIBUTING.md) lists them.
 

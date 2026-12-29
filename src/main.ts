@@ -120,5 +120,5 @@ void invoke<string[]>("languages").then((ready) => {
   translation.show(installed);
 });
 void invoke<boolean>("can_dictate").then((ready) => { dictate.hidden = !ready; });
-void invoke<boolean>("can_translate").then((ready) => { byId("translate").hidden = !ready; });
+void invoke<boolean>("can_translate").then((ready) => translation.allow(ready));
 void invoke<string[]>("files_given").then((paths) => editor.open(paths));

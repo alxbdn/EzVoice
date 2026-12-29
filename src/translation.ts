@@ -13,11 +13,15 @@ export class Translation {
   private readonly menu = byId("translate-into");
   private readonly sides = byId("sides");
   private had = false;
+  private ready = false;
   private running: { stop: () => void } | null = null;
   private languages: readonly Language[] = LANGUAGES;
 
   constructor(private readonly editor: Editor, private readonly settings: Settings, private readonly turned: () => void) {
-    this.button.addEventListener("click", () => { if (this.running) editor.forgetTranslation(); });
+    this.button.addEventListener("click", () => {
+      if (this.running) editor.forgetTranslation();
+      else if (!this.ready) editor.say(t("translationSoon"));
+    });
     this.sides.setAttribute("role", "radiogroup");
     this.sides.setAttribute("aria-label", t("translate"));
     this.draw();
@@ -25,6 +29,11 @@ export class Translation {
 
   show(languages: readonly Language[]): void {
     this.languages = languages;
+    this.draw();
+  }
+
+  allow(ready: boolean): void {
+    this.ready = ready;
     this.draw();
   }
 
@@ -38,10 +47,11 @@ export class Translation {
     this.had = translation !== null;
     const busy = this.running !== null;
     this.button.disabled = !busy && empty;
+    this.button.classList.toggle("running", busy);
     this.button.title = t(busy ? "stopTranslation" : "translateInto");
     this.button.setAttribute("aria-label", this.button.title);
     this.button.replaceChildren(icon(busy ? "stop" : "translate", 14), t("translate"));
-    if (busy) this.button.removeAttribute("popovertarget");
+    if (busy || !this.ready) this.button.removeAttribute("popovertarget");
     else this.button.setAttribute("popovertarget", this.menu.id);
     this.menu.replaceChildren(...this.languages.filter((code) => code !== this.settings.language).map((code) => this.entry(code)));
     this.sides.hidden = !translation;

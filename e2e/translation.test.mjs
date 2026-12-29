@@ -18,7 +18,7 @@ before(async () => {
     setTimeout(() => location.reload());
   }, made);
   await app.wait(1000);
-  await app.until(`document.getElementById("folder").textContent === "made" && !document.getElementById("translate").hidden`);
+  await app.until(`document.getElementById("folder").textContent === "made" && document.getElementById("translate").hasAttribute("popovertarget")`);
 });
 after(() => app.close());
 
