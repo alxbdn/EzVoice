@@ -12,10 +12,12 @@ flowchart LR
   subgraph rust["Rust back end (src-tauri/src)"]
     app["main.rs"] --> narrator
     app --> ocr["ocr.rs<br/>Windows text recognition"]
+    mic["microphone.rs"] --> dictation["dictation.rs"] --> transcriber
     narrator -- "sound" --> stretch["stretch.rs<br/>speed"] --> mp3["mp3.rs<br/>LAME"]
   end
   subgraph engine["Speech engine (src-tauri/voice)"]
     narrator["narrator.rs"] --> words["language and spoken text"] --> model["engine.rs<br/>Pocket TTS"]
+    transcriber["transcriber.rs<br/>Parakeet"]
   end
   mp3 --> file[(MP3)]
 ```
@@ -24,6 +26,7 @@ flowchart LR
 
 - Plain TypeScript (strict mode), no framework, bundled by Vite.
 - `main.ts` joins the three parts of the window: the conversation, the field to write in, and the panel. `panel.ts` (`Panel`) holds the language, the voices, the speed and the two latest MP3 files. Its settings apply to every message. `chat.ts` (`Chat`) holds the messages. Each message reads its source, shows the voices of each language it finds, plays a preview and starts the MP3.
+- `dictation.ts` (`Dictation`) starts and stops the microphone, and gives the words to the field. Each dictation has a number, so words that come late from a forgotten dictation are ignored.
 - `player.ts` (`Player`) plays one preview at a time, while the back end still makes the sound. `jobs.ts` (`Jobs`) runs the jobs one after the other and shows their progress. `settings.ts` keeps the language, the voices and the speed in `localStorage`. `i18n.ts` holds every string in English and French.
 - `book-text.ts` returns the text of a PDF or an EPUB. `epub/` opens the book and follows the order of its chapters.
 - `pdf/` comes from EzReader. `reading-order.ts` puts the text of a page in the order of reading, without headers, page numbers and footnotes. `garbled-text.ts` finds a page whose text is noise: that page, and a scanned page, go through the text recognition of Windows (`live-text.ts`).
@@ -32,6 +35,8 @@ flowchart LR
 
 - `main.rs` holds the Tauri commands. `propose` finds the languages of a text and returns an extract of each. `preview` sends the sound of an extract to the window, as raw samples. A new preview stops the one before it. A preview can play while a job runs, because both share the loaded models.
 - `make_mp3` runs a job. The MP3 goes next to the source, or in `Music\EzVoice` for a text that is not in a file.
+- `microphone.rs` reads the default microphone through WASAPI. Windows converts the sound to 16 kHz. In a development build, `EZVOICE_MICROPHONE` names a file of raw 16 kHz float samples to hear in place of the microphone.
+- `dictation.rs` cuts the sound into pieces while a second thread writes them down. The model is loaded for the first dictation, and leaves the memory after five minutes without one.
 - `stretch.rs` changes the speed and keeps the pitch. `mp3.rs` encodes the sound while it is made, into a `.mp3.part` file that gets its real name at the end. A stopped job leaves no file.
 - `ocr.rs` calls the text recognition of Windows.
 
@@ -40,5 +45,6 @@ flowchart LR
 - `narrator.rs` reads the lines one by one, with a pause between them. It keeps two languages in memory at most.
 - `guess.rs` finds the language of each line. A line that is too short to tell takes the language of the whole text.
 - The model only knows ordinary prose: a digit, a title in capitals or a symbol spoils the rest of the sentence. `chat.rs` removes the Markdown and writes each line the way it is said. `numbers.rs`, `units.rs`, `shorthand.rs`, `roman.rs` and `capitals.rs` hold the rules of French and English. `europe.rs` and `counting.rs` hold the rules of the other five languages.
+- `transcriber.rs` turns sound into words with Parakeet, on ONNX Runtime. `dictation.rs` finds the pauses, skips silence and leaves out hesitations.
 - `engine.rs` runs the model on the processor and sends the sound while it is made. `pack.rs` reads the pack.
-- `bin/pack.rs` (`ezvoice-pack`) makes the pack from the originals. `npm run voices` downloads them first.
+- `bin/pack.rs` (`ezvoice-pack`) makes the pack from the originals. `npm run voices` downloads them first, with the files of the dictation.

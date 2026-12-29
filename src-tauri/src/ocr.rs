@@ -35,7 +35,7 @@ pub struct Installed {
     name: String,
 }
 
-fn keep_loaded() {
+pub fn keep_loaded() {
     static KEPT: std::sync::Once = std::sync::Once::new();
     KEPT.call_once(|| {
         let _ = unsafe { windows::Win32::System::Com::CoIncrementMTAUsage() };

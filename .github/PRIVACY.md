@@ -12,6 +12,10 @@ EzVoice does not collect, send, sell or share any personal data. It has no accou
 
 EzVoice reads the files you give it and makes MP3 files. The MP3 goes next to the file, or in the `EzVoice` folder of your Music folder when you type or paste a text. In that case, the name of the MP3 is made of the first words of the text. While an MP3 is being made, it has the ending `.mp3.part`.
 
+## Your microphone
+
+EzVoice listens to the microphone only between your two clicks on the microphone button. The sound stays in the memory of your computer while it is written down, and it is never saved.
+
 ## What EzVoice stores on your computer
 
 EzVoice saves your settings on your computer only: the language, the voice of each language, and the speed. It does not keep your texts or a list of your files. A preview is played and never saved, and the conversation is gone when you close the window.

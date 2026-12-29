@@ -34,6 +34,14 @@ _Avoid_: Sentence (a line can hold several)
 A **Line** written the way it is said, without digits, symbols and abbreviations. "1,5 s" becomes "un virgule cinq secondes".
 _Avoid_: Normalized text
 
+**Dictation**:
+What the person says into the microphone, written as text in the field. It becomes a **Source** when it is sent.
+_Avoid_: Recording, voice message
+
+**Piece**:
+A part of a **Dictation**, cut in a pause, 30 seconds at most. The pieces are written one after the other while the person speaks.
+_Avoid_: Chunk, segment
+
 ### Speech
 
 **Voice**:

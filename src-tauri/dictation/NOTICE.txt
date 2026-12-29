@@ -1,0 +1,11 @@
+The dictation of EzVoice uses Parakeet Ultra, under the Creative Commons Attribution 4.0 license (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+encoder.onnx, decoder.onnx, features.onnx, vocabulary.txt
+  Model:    moondream/parakeet-ultra by Moondream, a version of nvidia/parakeet-tdt-0.6b-v3 by NVIDIA with more training
+            https://huggingface.co/moondream/parakeet-ultra
+            https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
+  Changes:  conversion to ONNX with 8-bit weights by Olicorne
+            https://huggingface.co/Olicorne/parakeet-tdt-0.6b-v3-ultra-onnx
+
+The files are not changed by EzVoice. They run with ONNX Runtime by Microsoft, under the MIT license.
