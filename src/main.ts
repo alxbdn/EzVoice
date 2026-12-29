@@ -4,7 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { isFrench, type Key, languageName, t } from "./i18n";
 import { icon } from "./icons";
 import { Jobs } from "./jobs";
-import { asLanguage, type Language, LANGUAGES, loadSettings, saveSettings, VOICES } from "./settings";
+import { asLanguage, type Language, LANGUAGES, loadSettings, saveSettings, VOICES, voiceName } from "./settings";
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const settings = loadSettings();
@@ -44,7 +44,7 @@ function hear(voice: string): void {
 }
 
 function voiceButton(of: Language, voice: string): HTMLElement {
-  const name = voice[0]!.toUpperCase() + voice.slice(1);
+  const name = voiceName(voice);
   const box = Object.assign(document.createElement("div"), { className: "voice" });
   const pick = Object.assign(document.createElement("button"), { className: "pick", type: "button", textContent: name });
   const listen = Object.assign(document.createElement("button"), { className: "hear", type: "button", title: t("hear", { name }) });

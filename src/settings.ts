@@ -2,14 +2,18 @@ export const LANGUAGES = ["fr", "en", "es", "de", "it", "pt", "nl"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export const VOICES: Record<Language, readonly string[]> = {
-  fr: ["estelle", "alex"],
-  en: ["jane", "charles"],
-  es: ["lola", "mateo"],
-  de: ["clara", "juergen"],
-  it: ["giulia", "giovanni"],
-  pt: ["ines", "rafael"],
-  nl: ["sanne", "daan"],
+  fr: ["amelie", "alex"],
+  en: ["ashley", "brad"],
+  es: ["carmen", "pablo"],
+  de: ["heidi", "hans"],
+  it: ["bianca", "mario"],
+  pt: ["maria", "joao"],
+  nl: ["anneke", "kees"],
 };
+
+const WRITTEN: Record<string, string> = { amelie: "Amélie", joao: "João" };
+
+export const voiceName = (voice: string): string => WRITTEN[voice] ?? voice[0]!.toUpperCase() + voice.slice(1);
 
 export interface Settings {
   language: Language | null;

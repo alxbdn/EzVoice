@@ -37,13 +37,13 @@ impl Language {
 
     pub fn voices(self) -> &'static [&'static str] {
         match self {
-            Self::English => &["jane", "charles"],
-            Self::French => &["estelle", "alex"],
-            Self::Spanish => &["lola", "mateo"],
-            Self::German => &["clara", "juergen"],
-            Self::Italian => &["giulia", "giovanni"],
-            Self::Portuguese => &["ines", "rafael"],
-            Self::Dutch => &["sanne", "daan"],
+            Self::English => &["ashley", "brad"],
+            Self::French => &["amelie", "alex"],
+            Self::Spanish => &["carmen", "pablo"],
+            Self::German => &["heidi", "hans"],
+            Self::Italian => &["bianca", "mario"],
+            Self::Portuguese => &["maria", "joao"],
+            Self::Dutch => &["anneke", "kees"],
         }
     }
 

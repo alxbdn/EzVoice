@@ -3,8 +3,8 @@ dist/
 target/
 target-test/
 src-tauri/gen/
-src-tauri/voices/*
-!src-tauri/voices/NOTICE.txt
+src-tauri/voices/*/weights
+src-tauri/voices/*/tokenizer.json
 originals/
 portable/
 *.mp3

@@ -464,6 +464,7 @@ static RULES: LazyLock<Vec<Rules>> = LazyLock::new(|| {
 static SPACED: LazyLock<Regex> = LazyLock::new(|| pattern(r"(\d)[\u{a0}\u{202f}\u{2009}](\d{3})\b"));
 static TWO_GROUPS: LazyLock<Regex> =
     LazyLock::new(|| pattern(r"(^|[^\d\s.,/-]\s|^\s|[(€$£])(\d{1,3}) (\d{3})($|[^\d\s]|\s[^\d])"));
+static YEAR_THEN_TIME: LazyLock<Regex> = LazyLock::new(|| pattern(r"\b(\d{4}) (às? \d)"));
 static THOUSANDS: LazyLock<Regex> = LazyLock::new(|| pattern(r"(^|[^\w.,])(\d{1,3}(?:[.']\d{3})+)($|[^\w.]|\.($|\D))"));
 static ISO: LazyLock<Regex> = LazyLock::new(|| pattern(r"\b(\d{4})-(\d{2})-(\d{2})\b"));
 static DATE: LazyLock<Regex> =
@@ -625,6 +626,11 @@ fn agreed(n: u64, word: &str, language: Language) -> Option<String> {
 }
 
 pub fn expand(text: &str, language: Language) -> String {
+    let text = &if language == Portuguese {
+        YEAR_THEN_TIME.replace_all(text, "$1, $2").into_owned()
+    } else {
+        text.to_string()
+    };
     let at = place(language);
     let rules = &RULES[at];
     let mut text = text.to_string();
@@ -868,9 +874,10 @@ mod tests {
         check(
             Portuguese,
             &[
+                ("Abriu em 1998 às 9:30.", "Abriu em mil novecentos e noventa e oito, às nove e trinta."),
                 (
                     "Em 14/07/1789 às 14h30.",
-                    "Em quatorze de julho de mil setecentos e oitenta e nove às quatorze e trinta.",
+                    "Em quatorze de julho de mil setecentos e oitenta e nove, às quatorze e trinta.",
                 ),
                 ("Custa R$ 12,50 (25%).", "Custa doze reais e cinquenta, vinte e cinco por cento."),
                 ("O século XIX e João VI.", "O século dezenove e João sexto."),

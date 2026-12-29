@@ -12,20 +12,20 @@ and the weights were stored with fewer bits. Each folder holds one language.
 Delete a folder to remove that language from EzVoice.
 
 Voices
-  French      Estelle   recorded by Kyutai (CC0)
+  French      Amélie    CML-TTS Dataset, reader 5476 (CC BY 4.0)
               Alex      Unmute Voice Donation Project, donation 2181 (CC0)
-  English     Jane      VCTK Corpus, University of Edinburgh, p339 (CC BY 4.0)
-              Charles   VCTK Corpus, University of Edinburgh, p254 (CC BY 4.0)
-  Spanish     Lola      Pocket TTS ready voice
-              Mateo     Unmute Voice Donation Project (CC0)
-  German      Clara     CML-TTS Dataset, reader 8223 (CC BY 4.0)
-              Juergen   Pocket TTS ready voice
-  Italian     Giulia    CML-TTS Dataset, reader 4009 (CC BY 4.0)
-              Giovanni  Pocket TTS ready voice
-  Portuguese  Ines      Unmute Voice Donation Project, donation 4b70 (CC0)
-              Rafael    Pocket TTS ready voice
-  Dutch       Sanne     CML-TTS Dataset, reader 11936 (CC BY 4.0)
-              Daan      Pocket TTS ready voice
+  English     Ashley    Unmute Voice Donation Project, donation 3973 (CC0)
+              Brad      Unmute Voice Donation Project (CC0)
+  Spanish     Carmen    Unmute Voice Donation Project (CC0)
+              Pablo     Unmute Voice Donation Project (CC0)
+  German      Heidi     CML-TTS Dataset, reader 8450 (CC BY 4.0)
+              Hans      Pocket TTS ready voice "juergen"
+  Italian     Bianca    CML-TTS Dataset, reader 4009 (CC BY 4.0)
+              Mario     Pocket TTS ready voice "giovanni"
+  Portuguese  Maria     Pocket TTS ready voice "lola"
+              João      Unmute Voice Donation Project (CC0)
+  Dutch       Anneke    CML-TTS Dataset, reader 11936 (CC BY 4.0)
+              Kees      Unmute Voice Donation Project, donation 2181 (CC0)
 
 The names are not the names of the people who recorded the voices.
 CML-TTS Dataset: https://openslr.org/146/
