@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod dictation;
+mod download;
 mod microphone;
 mod mp3;
 mod ocr;
@@ -8,6 +9,7 @@ mod stretch;
 mod translation;
 
 use dictation::{Dictations, Heard};
+use download::{Downloads, Models, Offer};
 use ezvoice_engine::engine::SAMPLE_RATE;
 use ezvoice_engine::language::Language;
 use ezvoice_engine::narrator::{
@@ -45,6 +47,7 @@ struct Studio {
     previews: AtomicUsize,
     dictations: Dictations,
     translations: Translations,
+    downloads: Downloads,
     made: Mutex<Vec<PathBuf>>,
 }
 
@@ -146,9 +149,44 @@ fn ocr_image(data: String, language: String) -> Outcome<ocr::Page> {
     ocr::read(&picture, &language)
 }
 
+fn models(app: &AppHandle) -> Outcome<Models> {
+    let shipped = app.path().resource_dir().map_err(|error| error.to_string())?;
+    if let Some(folder) = trial_folder() {
+        let list = std::fs::read_to_string(folder.join("downloads.json")).ok();
+        let shipped = if list.is_some() { folder.join("shipped") } else { shipped };
+        return Models::new(list.as_deref(), folder.join("models"), shipped);
+    }
+    let added = app.path().app_local_data_dir().map_err(|error| error.to_string())?.join("models");
+    Models::new(None, added, shipped)
+}
+
+#[tauri::command(async)]
+fn downloads(app: AppHandle) -> Outcome<Vec<Offer>> {
+    Ok(models(&app)?.offers())
+}
+
+#[tauri::command(async)]
+fn download(app: AppHandle, studio: State<Studio>, id: u64, name: String, progress: Channel<f32>) -> Outcome<()> {
+    let told = AtomicUsize::new(0);
+    studio.downloads.run(id, &models(&app)?, &name, &|share| {
+        let percent = (share * 100.0) as usize;
+        if told.swap(percent, Ordering::Relaxed) != percent {
+            let _ = progress.send(share);
+        }
+    })?;
+    if download::is_language(&name) {
+        *studio.narrator.lock().unwrap_or_else(PoisonError::into_inner) = None;
+    }
+    Ok(())
+}
+
+#[tauri::command(async)]
+fn stop_download(studio: State<Studio>, id: u64) {
+    studio.downloads.stop(id);
+}
+
 fn pack(app: &AppHandle) -> Outcome<Pack> {
-    let folder = app.path().resource_dir().map_err(|error| error.to_string())?.join("voices");
-    Ok(Pack::new(folder))
+    Ok(Pack::new(models(app)?.voices()))
 }
 
 #[tauri::command(async)]
@@ -286,7 +324,7 @@ fn cancel_mp3(studio: State<Studio>) {
 }
 
 fn dictation_folder(app: &AppHandle) -> Outcome<PathBuf> {
-    Ok(app.path().resource_dir().map_err(|error| error.to_string())?.join("dictation"))
+    Ok(models(app)?.folder("dictation", is_ready))
 }
 
 #[tauri::command(async)]
@@ -308,7 +346,7 @@ fn stop_dictation(studio: State<Studio>, id: u64, forget: bool) {
 }
 
 fn translation_folder(app: &AppHandle) -> Outcome<PathBuf> {
-    Ok(app.path().resource_dir().map_err(|error| error.to_string())?.join("translation"))
+    Ok(models(app)?.folder("translation", translator::is_ready))
 }
 
 #[tauri::command(async)]
@@ -389,6 +427,16 @@ fn browser_arguments() -> Option<String> {
     None
 }
 
+#[cfg(debug_assertions)]
+fn trial_folder() -> Option<PathBuf> {
+    std::env::var_os("EZVOICE_DOWNLOADS").map(PathBuf::from)
+}
+
+#[cfg(not(debug_assertions))]
+fn trial_folder() -> Option<PathBuf> {
+    None
+}
+
 fn text_scale() -> f64 {
     windows::UI::ViewManagement::UISettings::new().and_then(|settings| settings.TextScaleFactor()).unwrap_or(1.0)
 }
@@ -407,6 +455,9 @@ fn main() {
         .manage(Studio::default())
         .invoke_handler(tauri::generate_handler![
             files_given,
+            downloads,
+            download,
+            stop_download,
             languages,
             read_text,
             read_book,

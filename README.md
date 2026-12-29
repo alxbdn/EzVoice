@@ -69,7 +69,7 @@ The names are not the names of the people who recorded the voices. Do not use th
 
 ## Security and privacy
 
-- No account, no analytics, no telemetry, and no network connection: see the [privacy policy](.github/PRIVACY.md)
+- No account, no analytics, no telemetry, and no network connection except the downloads that you ask for: see the [privacy policy](.github/PRIVACY.md)
 - The speech models run on your processor. No text and no sound is sent anywhere
 - The window cannot reach the network, and it cannot open another page. It can only ask for `.txt`, `.md`, `.pdf` and `.epub` files, up to 20 MB for a text and 500 MB for a book
 
@@ -94,12 +94,14 @@ EzVoice is built with Rust, TypeScript and [Tauri 2](https://tauri.app). You nee
 npm install
 npm run voices         # download the speech models, once
 npm run tauri dev      # run in development
-npm run tauri build    # build the release app
+npm run installers     # build the light and the offline installer
 ```
 
-`npm run voices` downloads about 2.2 GB from Hugging Face, checks each file, and makes the models of the voices smaller. The app then needs about 1.6 GB. To leave out a language, delete its folder in `src-tauri/voices/` before you build. To leave out the dictation, delete `encoder.onnx` in `src-tauri/dictation/`: the microphone button then stays hidden.
+`npm run voices` downloads about 2.2 GB from Hugging Face, checks each file, and makes the models of the voices smaller. The app then needs about 1.6 GB. To leave out a language, delete its folder in `src-tauri/voices/` before you build. To leave out the dictation, delete `encoder.onnx` in `src-tauri/dictation/`: the app then offers it as a download.
 
-To add the translation, run `npm run voices -- --translation`: it downloads 1.1 GB more. Without its files, the Translate button only says that the translation is coming soon. An installer cannot be larger than 2 GB, so it cannot hold the voices, the dictation and the translation together.
+To add the translation, run `npm run voices -- --translation`: it downloads 1.1 GB more. An installer cannot be larger than 2 GB, so remove `weights.gguf` from `src-tauri/translation/` before you build the offline one.
+
+`npm run downloads` writes `src-tauri/downloads.json`, the list of the files that the app can download, and puts those files in `src-tauri/target/downloads/`, ready for a release. It needs the voices, the dictation and the translation.
 
 The interface lives in `src/`, the app in `src-tauri/`, and the speech engine in `src-tauri/voice/`. Before you open a pull request, run the checks that CI runs: [CONTRIBUTING.md](.github/CONTRIBUTING.md) lists them.
 

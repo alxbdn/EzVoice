@@ -1,0 +1,220 @@
+{
+  "from": "https://github.com/alxbdn/EzVoice/releases/download/voices-1",
+  "items": [
+    {
+      "id": "de",
+      "files": [
+        {
+          "path": "voices/de/weights",
+          "size": 128673312,
+          "sha256": "d394c2d4cb22b3e7f26f508424808a6aff987007f4fac12fb5c883bf8ef82831"
+        },
+        {
+          "path": "voices/de/tokenizer.json",
+          "size": 245966,
+          "sha256": "2d77849811e3d1b6ae80e5b11b203f57e1847901104d8a0573b34f46f8dddb53"
+        },
+        {
+          "path": "voices/de/hans.voice",
+          "size": 3048352,
+          "sha256": "e9b9ddb93cc6c73adaa8f431077c366c72243046270aa723a97e72f8e8f0d0fb"
+        },
+        {
+          "path": "voices/de/heidi.voice",
+          "size": 2335632,
+          "sha256": "825c2ff27b265170a80d376278c578e978df697ffcd8fce40b1389310deef695"
+        }
+      ]
+    },
+    {
+      "id": "en",
+      "files": [
+        {
+          "path": "voices/en/weights",
+          "size": 128673312,
+          "sha256": "55ca6aa42e507d2f80692ed6599101baf2f789ce8dd966c1363c7d50b0ed3d3c"
+        },
+        {
+          "path": "voices/en/tokenizer.json",
+          "size": 245020,
+          "sha256": "f498428e1eafee50492f7be13dc9bfafcfc12e508cd0eb1b01c92ecd5d8c6687"
+        },
+        {
+          "path": "voices/en/ashley.voice",
+          "size": 2655128,
+          "sha256": "4e47bb5b88825a64b16b32a5c782c13cf1431702827147b074dc0ebab58eab15"
+        },
+        {
+          "path": "voices/en/brad.voice",
+          "size": 2704280,
+          "sha256": "41bdf6afb13f123e7af7c1744d3a615a2dc64983b8dd772824c67858416fe54f"
+        }
+      ]
+    },
+    {
+      "id": "es",
+      "files": [
+        {
+          "path": "voices/es/weights",
+          "size": 128673312,
+          "sha256": "ad2fca039d4e48db9b51d0b1362768a3c53102d55cfc92a460e26c32a492d047"
+        },
+        {
+          "path": "voices/es/tokenizer.json",
+          "size": 246610,
+          "sha256": "9ade09bbdc64ab2b59952b90773fa0890b780ece4fd5aef0d36a00c6ad5f0531"
+        },
+        {
+          "path": "voices/es/carmen.voice",
+          "size": 1917832,
+          "sha256": "d9f4a28fc081756f6da1694d382c438a26184f354aff1d036cf560cee9c04251"
+        },
+        {
+          "path": "voices/es/pablo.voice",
+          "size": 2950040,
+          "sha256": "1206b946902ac2af1d3417561d9f5f5e794ac0576b3bdca159966d390d0d859c"
+        }
+      ]
+    },
+    {
+      "id": "fr",
+      "files": [
+        {
+          "path": "voices/fr/weights",
+          "size": 128673312,
+          "sha256": "43cc3a5f910ac1c1d68187d3e02815639ec2b89d6dc91a13383bf46565a24ecf"
+        },
+        {
+          "path": "voices/fr/tokenizer.json",
+          "size": 246403,
+          "sha256": "6211acffe9cb95172f71f0051f18e26ea305b2b32ea00b331ee976551c70887f"
+        },
+        {
+          "path": "voices/fr/alex.voice",
+          "size": 2532248,
+          "sha256": "661c60b3d855232db4227cafacc3896c23ccf1784cf959cc62b5fa68ae1085e0"
+        },
+        {
+          "path": "voices/fr/amelie.voice",
+          "size": 2089872,
+          "sha256": "613cbec2292f7d511dbce65e251232bdba24ad4238d09d2eaae5992e656d914b"
+        }
+      ]
+    },
+    {
+      "id": "it",
+      "files": [
+        {
+          "path": "voices/it/weights",
+          "size": 128673312,
+          "sha256": "896c88051caf08b5b27c0b4b8efada1f9bacfb6e252cd50509aa407f21b20643"
+        },
+        {
+          "path": "voices/it/tokenizer.json",
+          "size": 246586,
+          "sha256": "4bc1c0d4d54f9480183e94c94cfabf74fd89b0912537d4ef607d1982c4a381ec"
+        },
+        {
+          "path": "voices/it/bianca.voice",
+          "size": 2827160,
+          "sha256": "3f1cfee5d45ab8f1d1dfa78a05ee760f666ab11805908136349854e2a94d2c18"
+        },
+        {
+          "path": "voices/it/mario.voice",
+          "size": 2065296,
+          "sha256": "dfb56e2120542d8a3b503522f42d0b1b4229ea10f11e32d619f7f52f65742496"
+        }
+      ]
+    },
+    {
+      "id": "nl",
+      "files": [
+        {
+          "path": "voices/nl/weights",
+          "size": 128673312,
+          "sha256": "84086a850e297b7c65711dc552b98e7d8a24630f4f364fa4326f4ca3f30dd3ea"
+        },
+        {
+          "path": "voices/nl/tokenizer.json",
+          "size": 245206,
+          "sha256": "e6f610b98c427641b4ab0e1024dca7843e3d6b620871a14b204932e42c5a1736"
+        },
+        {
+          "path": "voices/nl/anneke.voice",
+          "size": 2311056,
+          "sha256": "745250e735aa9e0a64c176b065d1811e5f2c1e73cd12b401fcd9618662e9ad73"
+        },
+        {
+          "path": "voices/nl/kees.voice",
+          "size": 2507672,
+          "sha256": "de1d0907bdbe02af6ed9730af4b37f027b03ec013602e51fb4f7b55e53e0d9ea"
+        }
+      ]
+    },
+    {
+      "id": "pt",
+      "files": [
+        {
+          "path": "voices/pt/weights",
+          "size": 128673312,
+          "sha256": "c039aa9cf8ba5684c73c0d6554ad0bea444f8fafb0b83a6dec68a6970e72237d"
+        },
+        {
+          "path": "voices/pt/tokenizer.json",
+          "size": 247014,
+          "sha256": "b33e269f7f042a763080d71ba087d74d2f6759674b238a723c028e436b1a25ab"
+        },
+        {
+          "path": "voices/pt/joao.voice",
+          "size": 2286480,
+          "sha256": "3c445c87e743000267d13780766e9e7159d2e32c7a7e0cdf0b7bb4d60715da57"
+        },
+        {
+          "path": "voices/pt/maria.voice",
+          "size": 2728856,
+          "sha256": "aaa477c23b6c72b5f07b6d033f370b14eadf9a2e83e49688fc9d9f2588946289"
+        }
+      ]
+    },
+    {
+      "id": "dictation",
+      "files": [
+        {
+          "path": "dictation/features.onnx",
+          "size": 139764,
+          "sha256": "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f"
+        },
+        {
+          "path": "dictation/encoder.onnx",
+          "size": 649431593,
+          "sha256": "714047d70be4b612dce02e0ab2f9e0d6552f78adc421f408d154070796bc2dcf"
+        },
+        {
+          "path": "dictation/decoder.onnx",
+          "size": 18203490,
+          "sha256": "667ffde2242a560923cba6bc7f69ef03d736f8a36ca9588f2e6f9fa818cf2fc1"
+        },
+        {
+          "path": "dictation/vocabulary.txt",
+          "size": 93939,
+          "sha256": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+        }
+      ]
+    },
+    {
+      "id": "translation",
+      "files": [
+        {
+          "path": "translation/weights.gguf",
+          "size": 1133082432,
+          "sha256": "3164345bbdf48b60c96170d0d73e0e3540d726a1ae903bcf8747279ba3b46581"
+        },
+        {
+          "path": "translation/tokenizer.json",
+          "size": 9527287,
+          "sha256": "b475bbef1b0b2fd57dcb865332b546475bd1ede2deb3bb91bafd0c047a8a530a"
+        }
+      ]
+    }
+  ]
+}

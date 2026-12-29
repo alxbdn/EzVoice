@@ -1,0 +1,13 @@
+{
+  "bundle": {
+    "resources": {
+      "voices/": null,
+      "dictation/": null,
+      "translation/": null,
+      "voices/NOTICE.txt": "voices/NOTICE.txt",
+      "dictation/NOTICE.txt": "dictation/NOTICE.txt",
+      "translation/NOTICE.txt": "translation/NOTICE.txt",
+      "translation/LICENSE.txt": "translation/LICENSE.txt"
+    }
+  }
+}

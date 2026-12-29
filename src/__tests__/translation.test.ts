@@ -22,11 +22,12 @@ function open() {
     maker.draw();
     translation.draw();
   }, replaced: vi.fn() });
+  const missing = vi.fn();
   const player = { play: vi.fn(async () => {}), stop: vi.fn() };
   const maker: InstanceType<typeof Maker> = new Maker(editor, settings, player, new Jobs(byId("latest-files"), byId("progress")), vi.fn());
-  const translation: InstanceType<typeof Translation> = new Translation(editor, settings, vi.fn());
+  const translation: InstanceType<typeof Translation> = new Translation(editor, settings, vi.fn(), missing);
   translation.allow(true);
-  return { editor, player, settings, translation };
+  return { editor, missing, player, settings, translation };
 }
 
 beforeEach(() => {
@@ -143,14 +144,14 @@ test("a failed translation says why and keeps the text", async () => {
   expect(byId("reading").classList.contains("failed")).toBe(true);
 });
 
-test("without its model, the button stays in its place and says that the translation comes later", () => {
-  const { translation } = open();
+test("without its model, the button stays in its place and asks for it", () => {
+  const { missing, translation } = open();
   const button = byId<HTMLButtonElement>("translate");
   translation.allow(false);
   type("Bonjour.");
   expect([button.hidden, button.disabled, button.hasAttribute("popovertarget")]).toEqual([false, false, false]);
   button.click();
-  expect([byId("reading").textContent, text().value, answers.length]).toEqual(["Translation is coming soon.", "Bonjour.", 0]);
+  expect([missing.mock.calls.length, text().value, answers.length]).toEqual([1, "Bonjour.", 0]);
   translation.allow(true);
   expect(button.getAttribute("popovertarget")).toBe("translate-into");
 });

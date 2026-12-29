@@ -20,14 +20,15 @@ async function pageOf(at) {
   throw new Error(`the window did not open: ${JSON.stringify(seen)}`);
 }
 
-export async function openApp({ files = [], env = {} } = {}) {
+export async function openApp({ files = [], env = {}, offers = null } = {}) {
   if (!existsSync(EXE)) throw new Error(`${EXE} is missing: run "npm run e2e:build"`);
   const folder = mkdtempSync(join(tmpdir(), "ezvoice-e2e-"));
+  if (offers) writeFileSync(join(folder, "downloads.json"), JSON.stringify(offers));
   const at = port++;
   const child = spawn(EXE, files, {
     stdio: "ignore",
     env: {
-      ...process.env, ...env, WEBVIEW2_USER_DATA_FOLDER: join(folder, "webview"),
+      ...process.env, ...env, WEBVIEW2_USER_DATA_FOLDER: join(folder, "webview"), EZVOICE_DOWNLOADS: folder,
       EZVOICE_BROWSER_ARGUMENTS: `--autoplay-policy=no-user-gesture-required --remote-debugging-port=${at} --mute-audio --lang=en-US`,
     },
   });
@@ -78,6 +79,8 @@ export async function openApp({ files = [], env = {} } = {}) {
   const invoke = (command, args = {}) => call((name, values) => window.__TAURI_INTERNALS__.invoke(name, values)
     .then((ok) => ({ ok: ok ?? null }), (error) => ({ error: String(error?.message ?? error) })), command, args);
   await until(`document.querySelectorAll("#language option").length > 0`);
+  await until(`document.querySelectorAll(".offer").length > 0`);
+  if (!offers) await run(`document.getElementById("downloads").close()`);
   return {
     call, child, folder, invoke, problems, run, send, until, wait,
     file(name, content) {

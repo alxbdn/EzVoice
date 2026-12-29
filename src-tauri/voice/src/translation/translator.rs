@@ -9,7 +9,7 @@ const START: &str = "<｜hy_begin▁of▁sentence｜>";
 const ASK: &str = "<｜hy_User｜>";
 const ANSWER: &str = "<｜hy_Assistant｜>";
 const END: &str = "<｜hy_place▁holder▁no▁2｜>";
-const FILES: [&str; 2] = ["weights.gguf", "tokenizer.json"];
+pub const FILES: [&str; 2] = ["weights.gguf", "tokenizer.json"];
 
 pub fn is_ready(folder: &Path) -> bool {
     FILES.iter().all(|name| folder.join(name).is_file())

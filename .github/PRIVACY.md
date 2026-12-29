@@ -18,11 +18,13 @@ EzVoice listens to the microphone only between your two clicks on the microphone
 
 ## What EzVoice stores on your computer
 
-EzVoice saves your settings on your computer only: the language, the voice of each language, the speed, the folder for the MP3 files, and whether the sidebar is folded. It does not keep your texts or a list of your files. A preview is played and never saved, and the text and its translation are gone when you close the window.
+EzVoice saves your settings on your computer only: the language, the voice of each language, the speed, the folder for the MP3 files, and whether the sidebar is folded. The languages and the models that you download are in `%LOCALAPPDATA%\com.ezvoice.app\models`. EzVoice does not keep your texts or a list of your files. A preview is played and never saved, and the text and its translation are gone when you close the window.
 
 ## Network access
 
-EzVoice makes no network connection. The speech models are part of the app, and so is the translation model if you add it. They run on your processor.
+EzVoice connects to the internet only when you click **Download** to add a language, the dictation or the translation. It then gets those files from GitHub, with the download program of Windows (`curl.exe`). As with any download, GitHub sees your IP address and the names of the files: see the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). EzVoice sends nothing about you, your computer or your texts.
+
+Everything else works without the internet, and the models run on your processor. The offline installer already has the voices and the dictation.
 
 ## Windows features
 
