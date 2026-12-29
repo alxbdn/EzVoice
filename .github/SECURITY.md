@@ -30,7 +30,8 @@ Dependabot proposes dependency updates every week, and third-party actions are p
 
 ## Design
 
-- EzVoice has no server, no account and no telemetry. The content security policy of the window blocks every network address, and the window cannot open another page.
+- EzVoice has no account and no telemetry. The content security policy of the window blocks every network address, and the window cannot open another page.
+- The only downloads are the languages and the models that the person asks for. The window can only name an entry of the list inside the app. Each file comes over HTTPS, and it is used only when its SHA-256 is the one of the list.
 - The window can only ask for files that end in `.txt`, `.md`, `.pdf` or `.epub`. The back end does not check where these files are. It refuses a text above 20 MB and a book above 500 MB.
 - EzVoice writes new MP3 files only, and never replaces one. It opens only the MP3 files that it made since it started.
 - `npm run voices` downloads the models at a fixed revision and refuses a file with the wrong SHA-256.

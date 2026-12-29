@@ -5,7 +5,7 @@ use std::io::Write;
 
 fn main() -> ezvoice_engine::Result<()> {
     let wanted = std::env::args().nth(1).ok_or("which voice?")?;
-    let pack = Pack::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../voices"));
+    let pack = Pack::new([concat!(env!("CARGO_MANIFEST_DIR"), "/../voices")]);
     let language = Language::ALL.into_iter().find(|language| language.voices().contains(&wanted.as_str()));
     let language = language.ok_or("unknown voice")?;
     let text = std::env::args().nth(2).unwrap_or_else(|| {

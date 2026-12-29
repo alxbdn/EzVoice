@@ -26,7 +26,7 @@
           <button id="choose" class="icon-btn" type="button" data-title="chooseFile"></button>
           <span id="reading" class="state" role="status" hidden></span>
           <span id="hearing" class="state" role="status" hidden></span>
-          <button id="dictate" class="icon-btn" type="button" data-title="dictate" hidden></button>
+          <button id="dictate" class="icon-btn" type="button" data-title="dictate"></button>
         </div>
       </section>
       <aside id="sidebar">
@@ -39,6 +39,7 @@
           <div class="setting">
             <span class="label" data-text="voices"></span>
             <div id="voices"></div>
+            <button id="more" class="btn" type="button" hidden></button>
           </div>
           <div class="setting">
             <label class="label" for="speed"><span data-text="speed"></span><output id="speed-value" for="speed"></output></label>
@@ -65,6 +66,16 @@
         <p id="progress" class="state" role="status"></p>
         <p id="destination" class="state"></p>
       </footer>
+      <dialog id="downloads" aria-labelledby="downloads-title">
+        <div class="title">
+          <h2 id="downloads-title" data-text="downloadsTitle"></h2>
+          <button id="close-downloads" class="icon-btn" type="button" data-title="close"></button>
+        </div>
+        <p data-text="downloadsAbout"></p>
+        <div id="offers"></div>
+        <p id="download-problem" class="state failed" role="alert"></p>
+        <button id="download" class="btn btn-primary" type="button" autofocus></button>
+      </dialog>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

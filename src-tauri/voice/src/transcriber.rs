@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 pub const HEARD_RATE: usize = 16_000;
 
-const FILES: [&str; 4] = ["features.onnx", "encoder.onnx", "decoder.onnx", "vocabulary.txt"];
+pub const FILES: [&str; 4] = ["features.onnx", "encoder.onnx", "decoder.onnx", "vocabulary.txt"];
 const BLANK: &str = "<blk>";
 const WORD_START: char = '\u{2581}';
 const LAYERS: usize = 2;

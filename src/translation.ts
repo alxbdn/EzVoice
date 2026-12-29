@@ -17,10 +17,10 @@ export class Translation {
   private running: { stop: () => void } | null = null;
   private languages: readonly Language[] = LANGUAGES;
 
-  constructor(private readonly editor: Editor, private readonly settings: Settings, private readonly turned: () => void) {
+  constructor(private readonly editor: Editor, private readonly settings: Settings, private readonly turned: () => void, private readonly missing: () => void) {
     this.button.addEventListener("click", () => {
       if (this.running) editor.forgetTranslation();
-      else if (!this.ready) editor.say(t("translationSoon"));
+      else if (!this.ready) this.missing();
     });
     this.sides.setAttribute("role", "radiogroup");
     this.sides.setAttribute("aria-label", t("translate"));

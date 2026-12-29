@@ -62,3 +62,7 @@ The files of Kyutai as they were downloaded. The **Weights** are made from them.
 **Pack**:
 The folder with the **Weights**, the tokenizer and the two **Voices** of each language. A language is ready when all its files are there.
 _Avoid_: Assets, resources
+
+**Offer**:
+What the person can add to EzVoice with a download: one language, the **Dictation** or the **Translation**.
+_Avoid_: Component, module

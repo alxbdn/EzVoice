@@ -30,25 +30,34 @@ fn open(path: &Path) -> Result<File> {
 }
 
 pub struct Pack {
-    folder: PathBuf,
+    folders: Vec<PathBuf>,
 }
 
 impl Pack {
-    pub fn new(folder: impl Into<PathBuf>) -> Self {
-        Self { folder: folder.into() }
+    pub fn new(folders: impl IntoIterator<Item = impl Into<PathBuf>>) -> Self {
+        Self { folders: folders.into_iter().map(Into::into).collect() }
+    }
+
+    fn folder(&self, language: Language) -> Option<&Path> {
+        let ready = |folder: &&PathBuf| files(language).iter().all(|name| folder.join(name).is_file());
+        self.folders.iter().find(ready).map(PathBuf::as_path)
+    }
+
+    fn path(&self, language: Language, name: String) -> Result<PathBuf> {
+        let folder = self.folder(language).ok_or_else(|| format!("the files of {} are missing", language.code()))?;
+        Ok(folder.join(name))
     }
 
     pub fn languages(&self) -> Vec<Language> {
-        let ready = |language: &Language| files(*language).iter().all(|name| self.folder.join(name).is_file());
-        Language::ALL.into_iter().filter(ready).collect()
+        Language::ALL.into_iter().filter(|language| self.folder(*language).is_some()).collect()
     }
 
     pub fn tokenizer(&self, language: Language) -> Result<ptts::tok::Tok> {
-        Ok(ptts::tok::Tok::open(&self.folder.join(tokenizer_file(language)))?)
+        Ok(ptts::tok::Tok::open(&self.path(language, tokenizer_file(language))?)?)
     }
 
     pub fn weights(&self, language: Language) -> Result<VB<CpuDevice>> {
-        let file = open(&self.folder.join(weights_file(language)))?;
+        let file = open(&self.path(language, weights_file(language))?)?;
         Ok(VB::load_gguf(BufReader::new(file), CPU)?)
     }
 
@@ -61,7 +70,7 @@ impl Pack {
         if !language.voices().contains(&voice) {
             return Err(format!("no voice {voice} for {}", language.code()).into());
         }
-        let path = self.folder.join(voice_file(language, voice));
+        let path = self.path(language, voice_file(language, voice))?;
         let tensors = VB::load(&[&path], CPU)?;
         let stored_heads = config.num_kv_heads.unwrap_or(config.num_heads);
         let copies = config.num_heads / stored_heads;
@@ -95,7 +104,7 @@ mod tests {
     #[test]
     fn a_language_is_ready_when_all_its_files_are_there() {
         let folder = std::env::temp_dir().join(format!("ezvoice-pack-{}", std::process::id()));
-        let pack = Pack::new(&folder);
+        let pack = Pack::new([&folder.join("empty"), &folder]);
         assert!(pack.languages().is_empty());
         std::fs::create_dir_all(folder.join("fr")).unwrap();
         for name in files(Language::French) {

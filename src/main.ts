@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open } from "@tauri-apps/plugin-dialog";
 import { Dictation } from "./dictation";
+import { Downloads } from "./downloads";
 import { Editor } from "./editor";
 import { errorText, isFrench, type Key, t } from "./i18n";
 import { icon } from "./icons";
@@ -40,7 +41,7 @@ const editor: Editor = new Editor(settings, { changed: () => {
   maker.forgetName();
 } });
 const maker: Maker = new Maker(editor, settings, player, new Jobs(byId("latest-files"), byId("progress")), () => panel.stopSample());
-const translation: Translation = new Translation(editor, settings, () => player.stop());
+const translation: Translation = new Translation(editor, settings, () => player.stop(), () => downloads.open("translation"));
 const panel: Panel = new Panel(settings, {
   voices: () => maker.replay(),
   language: () => {
@@ -55,6 +56,8 @@ const panel: Panel = new Panel(settings, {
   sample: () => player.stop(),
 });
 
+const downloads = new Downloads(() => void refresh());
+let canDictate = false;
 let since = 0;
 const dictation = new Dictation({
   state: (state) => {
@@ -81,6 +84,7 @@ const dictation = new Dictation({
 });
 
 function toggleDictation(): void {
+  if (!canDictate) return downloads.open("dictation");
   player.stop();
   panel.stopSample();
   if (dictation.state === "idle") dictation.start();
@@ -91,7 +95,7 @@ function toggleDictation(): void {
 dictate.addEventListener("click", toggleDictation);
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") dictation.forget();
-  if (event.key.toLowerCase() !== "d" || !event.ctrlKey || dictate.hidden || dictate.disabled) return;
+  if (event.key.toLowerCase() !== "d" || !event.ctrlKey || dictate.disabled) return;
   event.preventDefault();
   if (!event.repeat) toggleDictation();
 });
@@ -114,11 +118,16 @@ void getCurrentWebview().onDragDropEvent(({ payload }) => {
 });
 
 editor.focus();
-void invoke<string[]>("languages").then((ready) => {
+async function refresh(): Promise<void> {
+  const [ready, dictates, translates] = await Promise.all([invoke<string[]>("languages"), invoke<boolean>("can_dictate"), invoke<boolean>("can_translate")]);
   const installed = LANGUAGES.filter((code) => ready.includes(code));
+  canDictate = dictates;
   panel.show(installed);
   translation.show(installed);
-});
-void invoke<boolean>("can_dictate").then((ready) => { dictate.hidden = !ready; });
-void invoke<boolean>("can_translate").then((ready) => translation.allow(ready));
+  translation.allow(translates);
+  editor.changed();
+}
+
+void refresh();
+void downloads.show();
 void invoke<string[]>("files_given").then((paths) => editor.open(paths));
