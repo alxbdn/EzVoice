@@ -10,9 +10,12 @@
   <body>
     <main>
       <section id="sheet">
-        <div id="file" hidden>
-          <span id="file-name"></span>
-          <button id="close-file" class="icon-btn" type="button" data-title="closeFile"></button>
+        <div class="head">
+          <div id="file" hidden>
+            <span id="file-name"></span>
+            <button id="close-file" class="icon-btn" type="button" data-title="closeFile"></button>
+          </div>
+          <div id="sides" class="segment" hidden></div>
         </div>
         <textarea id="text" spellcheck="false"></textarea>
         <div id="invite">
@@ -55,7 +58,8 @@
         <label id="name-field"><input id="name" type="text" maxlength="120" spellcheck="false" autocomplete="off" data-title="name" /><span>.mp3</span></label>
         <div class="buttons">
           <button id="preview" class="btn" type="button" disabled></button>
-          <button id="translate" class="btn" type="button" data-title="translateSoon" disabled><span data-text="translate"></span></button>
+          <button id="translate" class="btn" type="button" hidden disabled></button>
+          <div id="translate-into" class="menu" popover></div>
           <button id="make" class="btn btn-primary" type="button" data-text="makeMp3" disabled></button>
         </div>
         <p id="progress" class="state" role="status"></p>

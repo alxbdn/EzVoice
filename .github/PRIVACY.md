@@ -18,11 +18,11 @@ EzVoice listens to the microphone only between your two clicks on the microphone
 
 ## What EzVoice stores on your computer
 
-EzVoice saves your settings on your computer only: the language, the voice of each language, the speed, the folder for the MP3 files, and whether the sidebar is folded. It does not keep your texts or a list of your files. A preview is played and never saved, and the text is gone when you close the window.
+EzVoice saves your settings on your computer only: the language, the voice of each language, the speed, the folder for the MP3 files, and whether the sidebar is folded. It does not keep your texts or a list of your files. A preview is played and never saved, and the text and its translation are gone when you close the window.
 
 ## Network access
 
-EzVoice makes no network connection. The speech models are part of the app and run on your processor.
+EzVoice makes no network connection. The speech models and the translation model are part of the app and run on your processor.
 
 ## Windows features
 

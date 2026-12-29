@@ -18,7 +18,13 @@ npm run voices
 npm run tauri dev
 ```
 
-The tests do not need the voices.
+The tests do not need the voices. One test needs the translation model, and passes without a check when it is missing. After a change in the translation, run it:
+
+```powershell
+npm run voices -- --translation
+cd src-tauri/voice
+cargo test --release --test translation
+```
 
 ## Send a pull request
 
@@ -38,7 +44,7 @@ The tests do not need the voices.
    cargo test
    ```
 
-   With the voices on your computer, also run `npm run e2e:speech`. It makes MP3 files, dictates and measures the memory in about one minute. CI cannot run it, because the voices are too large.
+   With the voices on your computer, also run `npm run e2e:speech`. It makes MP3 files, dictates and measures the memory in about one minute. CI cannot run it, because the voices are too large. With the translation model, `npm run e2e:translation` does the same for the translation.
 
 5. Sign off every commit (`git commit -s`), see [Developer Certificate of Origin](#developer-certificate-of-origin).
 6. Open the pull request with a short description of what changes for the user, screenshots for anything visible, and the sentence before and after for a change in how a text is read.

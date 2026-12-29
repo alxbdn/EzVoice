@@ -14,6 +14,7 @@ pub mod shorthand;
 pub mod source;
 pub mod text;
 pub mod transcriber;
+pub mod translation;
 pub mod units;
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;

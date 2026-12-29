@@ -8,6 +8,8 @@ src-tauri/voices/*/tokenizer.json
 src-tauri/dictation/*.onnx
 src-tauri/dictation/vocabulary.txt
 src-tauri/runtime/
+src-tauri/translation/weights.gguf
+src-tauri/translation/tokenizer.json
 originals/
 portable/
 *.mp3

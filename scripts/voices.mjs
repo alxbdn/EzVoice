@@ -34,7 +34,7 @@ async function fetchOriginal({ folder, repository, revision }, { name, path, sha
   return "downloaded";
 }
 
-for (const source of sources) {
+for (const source of sources.filter(({ only }) => !only || process.argv.includes(only))) {
   for (const file of source.files) console.log(`${file.name}: ${await fetchOriginal(source, file)}`);
 }
 const packed = spawnSync("cargo", ["run", "--release", "--manifest-path", manifest, "--bin", "ezvoice-pack", "--", originals, voices], { stdio: "inherit" });

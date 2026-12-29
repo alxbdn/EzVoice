@@ -11,6 +11,7 @@ import { Maker } from "./maker";
 import { Panel } from "./panel";
 import { Player } from "./player";
 import { LANGUAGES, loadSettings } from "./settings";
+import { Translation } from "./translation";
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const text = byId<HTMLTextAreaElement>("text");
@@ -29,19 +30,22 @@ text.setAttribute("aria-label", t("textHint"));
 byId("choose").append(icon("attach"));
 byId("close-file").append(icon("x", 14));
 dictate.append(icon("microphone"));
-byId("translate").prepend(icon("translate", 14));
 
-const editor: Editor = new Editor(settings, { changed: () => maker.draw(), replaced: () => {
+const editor: Editor = new Editor(settings, { changed: () => {
+  maker.draw();
+  translation.draw();
+}, replaced: () => {
   player.stop();
   dictation.forget();
   maker.forgetName();
 } });
 const maker: Maker = new Maker(editor, settings, player, new Jobs(byId("latest-files"), byId("progress")), () => panel.stopSample());
+const translation: Translation = new Translation(editor, settings, () => player.stop());
 const panel: Panel = new Panel(settings, {
   voices: () => maker.replay(),
   language: () => {
     player.stop();
-    editor.changed();
+    editor.forgetTranslation();
   },
   speed: () => {
     maker.draw();
@@ -110,6 +114,11 @@ void getCurrentWebview().onDragDropEvent(({ payload }) => {
 });
 
 editor.focus();
-void invoke<string[]>("languages").then((ready) => panel.show(LANGUAGES.filter((code) => ready.includes(code))));
+void invoke<string[]>("languages").then((ready) => {
+  const installed = LANGUAGES.filter((code) => ready.includes(code));
+  panel.show(installed);
+  translation.show(installed);
+});
 void invoke<boolean>("can_dictate").then((ready) => { dictate.hidden = !ready; });
+void invoke<boolean>("can_translate").then((ready) => { byId("translate").hidden = !ready; });
 void invoke<string[]>("files_given").then((paths) => editor.open(paths));

@@ -415,6 +415,7 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
+ "tokenizers",
  "unicode-normalization",
  "xn",
 ]

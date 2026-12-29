@@ -5,6 +5,7 @@ mod microphone;
 mod mp3;
 mod ocr;
 mod stretch;
+mod translation;
 
 use dictation::{Dictations, Heard};
 use ezvoice_engine::engine::SAMPLE_RATE;
@@ -15,6 +16,8 @@ use ezvoice_engine::narrator::{
 use ezvoice_engine::pack::Pack;
 use ezvoice_engine::source::decode;
 use ezvoice_engine::transcriber::is_ready;
+use ezvoice_engine::translation::passages::{opening, passages, Passage};
+use ezvoice_engine::translation::translator;
 use mp3::Encoder;
 use serde::{Deserialize, Serialize};
 use std::fs::File;
@@ -26,6 +29,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use stretch::Stretch;
 use tauri::ipc::{Channel, Response};
 use tauri::{AppHandle, Manager, State};
+use translation::{Told, Translation, Translations};
 
 const MOST_THREADS: usize = 4;
 const LARGEST_TEXT: u64 = 20 * 1024 * 1024;
@@ -40,6 +44,7 @@ struct Studio {
     cancelled: AtomicBool,
     previews: AtomicUsize,
     dictations: Dictations,
+    translations: Translations,
     made: Mutex<Vec<PathBuf>>,
 }
 
@@ -302,6 +307,43 @@ fn stop_dictation(studio: State<Studio>, id: u64, forget: bool) {
     studio.dictations.stop(id, forget);
 }
 
+fn translation_folder(app: &AppHandle) -> Outcome<PathBuf> {
+    Ok(app.path().resource_dir().map_err(|error| error.to_string())?.join("translation"))
+}
+
+#[tauri::command(async)]
+fn can_translate(app: AppHandle) -> Outcome<bool> {
+    Ok(translator::is_ready(&translation_folder(&app)?))
+}
+
+#[tauri::command(async)]
+fn translate(
+    app: AppHandle,
+    studio: State<Studio>,
+    id: u64,
+    words: Words,
+    into: Language,
+    whole: bool,
+    told: Channel<Told>,
+) -> Outcome<Translation> {
+    let all = passages(&words.text, words.pages);
+    let wanted = if whole { &all } else { opening(&all) };
+    let texts = wanted.iter().filter_map(Passage::words).map(String::from).collect();
+    let lines = narrator(&app, &studio)?.lines(texts, words.language, words.first);
+    let languages: Vec<_> = lines.iter().map(|line| line.language).collect();
+    let folder = translation_folder(&app)?;
+    let text = studio.translations.run(id, &folder, wanted, &languages, into, &|news| {
+        let _ = told.send(news);
+    });
+    studio.translations.unload_later();
+    Ok(Translation { text: text?, whole: wanted.len() == all.len() })
+}
+
+#[tauri::command]
+fn stop_translation(studio: State<Studio>, id: u64) {
+    studio.translations.stop(id);
+}
+
 fn explorer(studio: &Studio, path: &Path, option: &str) -> Outcome<()> {
     let made = studio.made.lock().unwrap_or_else(PoisonError::into_inner).iter().any(|known| known == path);
     if !made || !path.is_file() {
@@ -379,6 +421,9 @@ fn main() {
             can_dictate,
             dictate,
             stop_dictation,
+            can_translate,
+            translate,
+            stop_translation,
             listen,
             show_in_folder
         ])
