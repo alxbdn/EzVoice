@@ -1,6 +1,8 @@
 pub mod capitals;
 pub mod chat;
+pub mod counting;
 pub mod engine;
+pub mod europe;
 pub mod guess;
 pub mod language;
 pub mod narrator;

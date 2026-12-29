@@ -5,18 +5,17 @@ use crate::language::Language;
 use crate::pack::Pack;
 use crate::source::unwrap_lines;
 use crate::Result;
+use std::collections::HashMap;
 
 const PAUSE_BETWEEN_LINES: usize = SAMPLE_RATE * 35 / 100;
 
-pub struct Voices {
-    pub french: String,
-    pub english: String,
-}
+const MOST_LOADED: usize = 2;
+
+pub type Voices = HashMap<Language, String>;
 
 pub struct Narrator {
     pack: Pack,
-    english: Option<Speaker>,
-    french: Option<Speaker>,
+    speakers: Vec<(Language, Speaker)>,
     guesser: Guesser,
 }
 
@@ -30,17 +29,41 @@ pub fn lines_of_pages(text: &str) -> Vec<String> {
 
 impl Narrator {
     pub fn new(pack: Pack) -> Self {
-        Self { pack, english: None, french: None, guesser: Guesser::new(Language::French) }
+        let guesser = Guesser::new(&pack.languages(), Language::French);
+        Self { pack, speakers: Vec::new(), guesser }
+    }
+
+    fn languages_of(&mut self, lines: &[String], wanted: Option<Language>, first: Language) -> Vec<Language> {
+        match wanted {
+            Some(language) => vec![language; lines.len()],
+            None => {
+                self.guesser.start(first);
+                self.guesser.reply(lines)
+            }
+        }
+    }
+
+    fn speaker(&mut self, language: Language) -> Result<&Speaker> {
+        let at = match self.speakers.iter().position(|(known, _)| *known == language) {
+            Some(at) => at,
+            None => {
+                self.speakers.truncate(MOST_LOADED - 1);
+                self.speakers.insert(0, (language, Speaker::load(&self.pack, language)?));
+                0
+            }
+        };
+        Ok(&self.speakers[at].1)
     }
 
     pub fn read(
         &mut self,
         lines: &[String],
+        wanted: Option<Language>,
+        first: Language,
         voices: &Voices,
         listener: &mut (dyn FnMut(&[f32], f32) -> bool + Send),
     ) -> Result<()> {
-        self.guesser.start(Language::French);
-        let languages = self.guesser.reply(lines);
+        let languages = self.languages_of(lines, wanted, first);
         let all = lines.iter().map(String::len).sum::<usize>().max(1);
         let mut read = 0;
         let mut started = false;
@@ -55,16 +78,9 @@ impl Narrator {
                 return Ok(());
             }
             started = true;
-            let (speaker, voice) = match language {
-                Language::French => (&mut self.french, &voices.french),
-                Language::English => (&mut self.english, &voices.english),
-            };
-            let speaker = match speaker {
-                Some(speaker) => speaker,
-                None => speaker.insert(Speaker::load(&self.pack, language)?),
-            };
+            let voice = voices.get(&language).map_or(language.voices()[0], String::as_str);
             let mut goes_on = true;
-            speaker.speak(voice, &said, &mut |audio| {
+            self.speaker(language)?.speak(voice, &said, &mut |audio| {
                 goes_on = listener(audio, share);
                 goes_on
             })?;

@@ -28,12 +28,14 @@
         </form>
       </section>
       <section id="settings">
-        <div class="setting"><span class="label" data-text="french"></span><div class="segment" id="fr" role="radiogroup"></div></div>
-        <div class="setting"><span class="label" data-text="english"></span><div class="segment" id="en" role="radiogroup"></div></div>
         <div class="setting">
-          <label class="label" for="speed" data-text="speed"></label>
+          <label class="label" for="language" data-text="language"></label>
+          <select id="language" class="select"></select>
+        </div>
+        <div class="setting"><span class="label" data-text="voices"></span><div id="voices"></div></div>
+        <div class="setting">
+          <label class="label" for="speed"><span data-text="speed"></span><output id="speed-value" for="speed"></output></label>
           <input id="speed" type="range" min="0.5" max="2" step="0.05" />
-          <output id="speed-value" for="speed"></output>
         </div>
       </section>
       <ul id="jobs" aria-live="polite"></ul>

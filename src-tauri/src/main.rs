@@ -2,8 +2,10 @@
 
 mod mp3;
 mod ocr;
+mod stretch;
 
 use ezvoice_engine::engine::SAMPLE_RATE;
+use ezvoice_engine::language::Language;
 use ezvoice_engine::narrator::{lines_of_pages, lines_of_text, Narrator, Voices};
 use ezvoice_engine::pack::Pack;
 use ezvoice_engine::source::decode;
@@ -33,8 +35,9 @@ struct Job {
     text: String,
     source: Option<PathBuf>,
     pages: bool,
-    french: String,
-    english: String,
+    language: Option<Language>,
+    first: Language,
+    voices: Voices,
     speed: f32,
 }
 
@@ -67,8 +70,8 @@ fn read_text(path: PathBuf) -> Outcome<String> {
 }
 
 #[tauri::command(async)]
-fn read_pdf(path: PathBuf) -> Outcome<Response> {
-    read_file(&path, &["pdf"]).map(Response::new)
+fn read_book(path: PathBuf) -> Outcome<Response> {
+    read_file(&path, &["pdf", "epub"]).map(Response::new)
 }
 
 #[tauri::command(async)]
@@ -82,6 +85,16 @@ fn ocr_image(data: String, language: String) -> Outcome<ocr::Page> {
     let encoded = data.split_once(',').map_or(data.as_str(), |(_, encoded)| encoded);
     let picture = base64::engine::general_purpose::STANDARD.decode(encoded).map_err(|error| error.to_string())?;
     ocr::read(&picture, &language)
+}
+
+fn pack(app: &AppHandle) -> Outcome<Pack> {
+    let folder = app.path().resource_dir().map_err(|error| error.to_string())?.join("voices");
+    Ok(Pack::new(folder))
+}
+
+#[tauri::command(async)]
+fn languages(app: AppHandle) -> Outcome<Vec<Language>> {
+    Ok(pack(&app)?.languages())
 }
 
 fn place_for(app: &AppHandle, job: &Job) -> Outcome<PathBuf> {
@@ -104,9 +117,8 @@ fn make_mp3(app: AppHandle, studio: State<Studio>, job: Job, progress: Channel<f
     let narrator = match &mut *narrator {
         Some(narrator) => narrator,
         empty => {
-            let folder = app.path().resource_dir().map_err(|error| error.to_string())?.join("voices");
-            let pack = Pack::new(folder);
-            if !pack.missing_files().is_empty() {
+            let pack = pack(&app)?;
+            if pack.languages().is_empty() {
                 return Err("no-voices".into());
             }
             empty.insert(Narrator::new(pack))
@@ -114,10 +126,9 @@ fn make_mp3(app: AppHandle, studio: State<Studio>, job: Job, progress: Channel<f
     };
     let speed = job.speed.clamp(*SPEEDS.start(), *SPEEDS.end());
     let mut encoder = Encoder::start(place_for(&app, &job)?, speed, SAMPLE_RATE)?;
-    let voices = Voices { french: job.french, english: job.english };
     let (mut samples, mut writable) = (0, true);
     narrator
-        .read(&lines, &voices, &mut |audio, share| {
+        .read(&lines, job.language, job.first, &job.voices, &mut |audio, share| {
             samples += audio.len();
             writable = encoder.write(audio);
             let _ = progress.send(share);
@@ -173,8 +184,9 @@ fn main() {
         .manage(Studio::default())
         .invoke_handler(tauri::generate_handler![
             files_given,
+            languages,
             read_text,
-            read_pdf,
+            read_book,
             ocr_languages,
             ocr_image,
             make_mp3,

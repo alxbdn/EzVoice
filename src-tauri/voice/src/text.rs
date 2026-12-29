@@ -30,7 +30,11 @@ pub fn spoken_form(text: &str, language: Language) -> String {
         format!("{number}{comma} {}", &c[2])
     });
     let paused = DASH.replace_all(&sectioned, "$1, ");
-    let written = expand(&paused, language);
+    let expanded = expand(&paused, language);
+    let written = match language {
+        Language::English | Language::French => expanded,
+        _ => spell_digits(&expanded, language),
+    };
     let normalized = normalize_text(&written, language.rules(), Rules::DEFAULT);
     let spelled = spell_digits(&normalized, language);
     let known: String = spelled.chars().filter_map(|c| known_character(c, language)).collect();
@@ -47,8 +51,9 @@ fn known_character(c: char, language: Language) -> Option<char> {
     match (c, language) {
         ('’' | '‘', _) => Some('\''),
         ('–' | '—', _) => Some(','),
-        ('"' | '“' | '”' | '„' | '«' | '»' | '(' | ')' | '[' | ']', Language::French) => None,
-        (':' | ';', Language::French) => Some(','),
+        ('"' | '“' | '”' | '„' | '«' | '»' | '(' | ')' | '[' | ']', _) if language != Language::English => None,
+        (':' | ';', _) if language != Language::English => Some(','),
+        ('¿' | '¡', _) => None,
         _ => Some(c),
     }
 }

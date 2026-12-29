@@ -104,9 +104,31 @@ fn plain_line(line: &str) -> String {
     PIPES.replace_all(&line, ", ").trim().to_string()
 }
 
+const WORDS: &[(&str, [&str; 5])] = &[
+    ("dot", ["punto", "Punkt", "punto", "ponto", "punt"]),
+    ("by", ["por", "mal", "per", "por", "bij"]),
+    ("times", ["por", "mal", "volte", "vezes", "keer"]),
+    ("about", ["unos", "etwa", "circa", "cerca de", "ongeveer"]),
+    ("per second", ["por segundo", "pro Sekunde", "al secondo", "por segundo", "per seconde"]),
+    ("control", ["control", "Steuerung", "control", "control", "control"]),
+    ("shift", ["mayúsculas", "Umschalt", "maiuscole", "shift", "shift"]),
+    ("command", ["comando", "Befehl", "comando", "comando", "command"]),
+    ("AI", ["IA", "KI", "IA", "IA", "AI"]),
+    (" is not equal to ", [" distinto de ", " ungleich ", " diverso da ", " diferente de ", " niet gelijk aan "]),
+    (" equals ", [" igual a ", " gleich ", " uguale a ", " igual a ", " is gelijk aan "]),
+    (" at most ", [" como máximo ", " höchstens ", " al massimo ", " no máximo ", " hoogstens "]),
+    (" at least ", [" como mínimo ", " mindestens ", " almeno ", " no mínimo ", " minstens "]),
+];
+
+fn translated(french: &'static str, english: &'static str, language: Language) -> &'static str {
+    let known = WORDS.iter().find(|(word, _)| *word == english).map_or([english; 5], |(_, others)| *others);
+    let [spanish, german, italian, portuguese, dutch] = known;
+    language.pick([english, french, spanish, german, italian, portuguese, dutch])
+}
+
 pub fn say(line: &str, language: Language) -> String {
     let french = language == Language::French;
-    let word = |fr: &'static str, en: &'static str| if french { fr } else { en };
+    let word = |fr: &'static str, en: &'static str| translated(fr, en, language);
     let point = word("point", "dot");
 
     let text = ADDRESS.replace_all(line, |c: &Captures| c[1].replace(':', ", port "));
@@ -153,8 +175,10 @@ pub fn say(line: &str, language: Language) -> String {
         let many = match (&c[2], french) {
             ("B", true) => "milliards de",
             ("M", true) => "millions de",
-            ("B", false) => "billion",
-            _ => "million",
+            ("B", false) => {
+                language.pick(["billion", "", "mil millones de", "Milliarden", "miliardi di", "bilhões de", "miljard"])
+            }
+            _ => language.pick(["million", "", "millones de", "Millionen", "milioni di", "milhões de", "miljoen"]),
         };
         format!("{} {many} {}", &c[1], &c[3])
     });
@@ -163,7 +187,11 @@ pub fn say(line: &str, language: Language) -> String {
         format!("{} {letter}", &c[1])
     });
     let text = ALONE.replace_all(&text, |c: &Captures| {
-        let letter = if french && &c[2] == "y" { "y".to_string() } else { c[2].to_uppercase() };
+        let letter = if language != Language::English && matches!(&c[2], "y" | "e" | "o") {
+            c[2].to_string()
+        } else {
+            c[2].to_uppercase()
+        };
         format!("{}{letter}{}", &c[1], &c[3])
     });
     let text = text.replace("VRAM", "vram").replace("LLM", "L L M");
@@ -175,7 +203,7 @@ pub fn say(line: &str, language: Language) -> String {
         .replace('≤', word(" inférieur ou égal à ", " at most "))
         .replace(">=", word(" supérieur ou égal à ", " at least "))
         .replace('≥', word(" supérieur ou égal à ", " at least "));
-    known_only(&spoken_form(&text, language))
+    known_only(&spoken_form(&text, language), language)
 }
 
 fn extension(name: &str) -> String {
@@ -223,14 +251,12 @@ fn extension(name: &str) -> String {
     }
 }
 
-fn known_only(text: &str) -> String {
+fn known_only(text: &str, language: Language) -> String {
     let mut known = String::with_capacity(text.len());
     for c in text.chars() {
         match c {
             'a'..='z' | 'A'..='Z' | ' ' | '.' | ',' | '!' | '?' | '\'' | '-' => known.push(c),
-            'à' | 'â' | 'ä' | 'ç' | 'è' | 'é' | 'ê' | 'ë' | 'î' | 'ï' | 'ô' | 'ö' | 'ù' | 'û' | 'ü' | 'ÿ' | 'œ'
-            | 'æ' | 'À' | 'Â' | 'Ä' | 'Ç' | 'È' | 'É' | 'Ê' | 'Ë' | 'Î' | 'Ï' | 'Ô' | 'Ö' | 'Ù' | 'Û' | 'Ü' | 'Œ'
-            | 'Æ' => known.push(c),
+            _ if c.to_lowercase().all(|small| language.accented_letters().contains(small)) => known.push(c),
             '…' => known.push('.'),
             _ => {
                 let base: String =
@@ -306,7 +332,7 @@ mod tests {
     #[test]
     fn only_letters_the_model_knows_are_left() {
         let hard = "Ω ≈ 3,14 • 日本語 ✅ <b>gras</b> {x} [y] #tag @moi \\n $a^2$ §4 ½ ™ «ok» a_b ẞ ł ñ 100% 5€ | t |";
-        for language in [English, French] {
+        for language in Language::ALL {
             for line in lines(hard) {
                 let said = say(&line, language);
                 assert!(said.chars().all(|c| c.is_alphabetic() || " .,!?'-".contains(c)), "{said}");

@@ -1,23 +1,38 @@
 EzVoice voices
 ==============
 
-The speech models and the voices in this folder come from Pocket TTS by Kyutai:
-https://huggingface.co/kyutai/pocket-tts-without-voice-cloning
+The speech models and the ready voices in this folder come from Pocket TTS by
+Kyutai: https://huggingface.co/kyutai/pocket-tts
 
 They are licensed under Creative Commons Attribution 4.0 International
 (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
 
 Changes made for EzVoice: the parts that EzVoice does not use were removed,
-and the weights were stored with fewer bits.
+and the weights were stored with fewer bits. Each folder holds one language.
+Delete a folder to remove that language from EzVoice.
 
 Voices
-  Estelle  recorded by Kyutai (CC0)
-  Alex     Unmute Voice Donation Project, donation 2181 (CC0), made into a
-           voice for EzVoice. The name is not the name of the donor.
-  Jane     VCTK Corpus, University of Edinburgh, speaker p339 (CC BY 4.0)
-  Charles  VCTK Corpus, University of Edinburgh, speaker p254 (CC BY 4.0)
+  French      Estelle   recorded by Kyutai (CC0)
+              Alex      Unmute Voice Donation Project, donation 2181 (CC0)
+  English     Jane      VCTK Corpus, University of Edinburgh, p339 (CC BY 4.0)
+              Charles   VCTK Corpus, University of Edinburgh, p254 (CC BY 4.0)
+  Spanish     Lola      Pocket TTS ready voice
+              Mateo     Unmute Voice Donation Project (CC0)
+  German      Clara     CML-TTS Dataset, reader 8223 (CC BY 4.0)
+              Juergen   Pocket TTS ready voice
+  Italian     Giulia    CML-TTS Dataset, reader 4009 (CC BY 4.0)
+              Giovanni  Pocket TTS ready voice
+  Portuguese  Ines      Unmute Voice Donation Project, donation 4b70 (CC0)
+              Rafael    Pocket TTS ready voice
+  Dutch       Sanne     CML-TTS Dataset, reader 11936 (CC BY 4.0)
+              Daan      Pocket TTS ready voice
+
+The names are not the names of the people who recorded the voices.
+CML-TTS Dataset: https://openslr.org/146/
+Unmute Voice Donation Project: https://unmute.sh/voice-donation
 
 Kyutai does not allow the use of these models to imitate a person without their
 consent, to mislead people about what they hear, or for any unlawful purpose.
 
 The speech engine uses the ptts and xn libraries (MIT or Apache-2.0).
+MP3 files are made with LAME (LGPL): https://lame.sourceforge.io/

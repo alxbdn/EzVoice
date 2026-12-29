@@ -9,25 +9,20 @@ use xn::nn::VB;
 use xn::{CpuDevice, Tensor, CPU};
 
 pub fn weights_file(language: Language) -> String {
-    format!("{}.weights", language.code())
+    format!("{}/weights", language.code())
 }
 
 pub fn tokenizer_file(language: Language) -> String {
-    format!("{}.tokenizer.json", language.code())
+    format!("{}/tokenizer.json", language.code())
 }
 
 pub fn voice_file(language: Language, voice: &str) -> String {
-    format!("{}.{voice}.voice", language.code())
+    format!("{}/{voice}.voice", language.code())
 }
 
-pub fn files() -> Vec<String> {
-    let mut names = Vec::new();
-    for language in Language::ALL {
-        names.push(weights_file(language));
-        names.push(tokenizer_file(language));
-        names.extend(language.voices().iter().map(|voice| voice_file(language, voice)));
-    }
-    names
+pub fn files(language: Language) -> Vec<String> {
+    let voices = language.voices().iter().map(|voice| voice_file(language, voice));
+    [weights_file(language), tokenizer_file(language)].into_iter().chain(voices).collect()
 }
 
 fn open(path: &Path) -> Result<File> {
@@ -43,8 +38,9 @@ impl Pack {
         Self { folder: folder.into() }
     }
 
-    pub fn missing_files(&self) -> Vec<String> {
-        files().into_iter().filter(|name| !self.folder.join(name).is_file()).collect()
+    pub fn languages(&self) -> Vec<Language> {
+        let ready = |language: &Language| files(*language).iter().all(|name| self.folder.join(name).is_file());
+        Language::ALL.into_iter().filter(ready).collect()
     }
 
     pub fn tokenizer(&self, language: Language) -> Result<ptts::tok::Tok> {
@@ -97,17 +93,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_language_has_its_files() {
-        let names = files();
-        assert_eq!(names.len(), 2 * 4);
-        for voice in ["fr.estelle.voice", "fr.alex.voice", "en.jane.voice", "en.charles.voice"] {
-            assert!(names.contains(&voice.to_string()), "{voice}");
+    fn a_language_is_ready_when_all_its_files_are_there() {
+        let folder = std::env::temp_dir().join(format!("ezvoice-pack-{}", std::process::id()));
+        let pack = Pack::new(&folder);
+        assert!(pack.languages().is_empty());
+        std::fs::create_dir_all(folder.join("fr")).unwrap();
+        for name in files(Language::French) {
+            assert!(pack.languages().is_empty());
+            std::fs::write(folder.join(name), "").unwrap();
         }
-    }
-
-    #[test]
-    fn an_empty_folder_misses_every_file() {
-        let pack = Pack::new(std::env::temp_dir().join("ezreader-no-voices"));
-        assert_eq!(pack.missing_files(), files());
+        assert_eq!(pack.languages(), [Language::French]);
+        std::fs::remove_dir_all(folder).unwrap();
     }
 }

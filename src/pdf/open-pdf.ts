@@ -10,8 +10,7 @@ const recognize = recognizeInItsLanguage(
   () => invoke<OcrLanguage[]>("ocr_languages"),
 );
 
-export async function pdfText(path: string, onPage: (page: number, pages: number) => boolean): Promise<string> {
-  const data = await invoke<ArrayBuffer>("read_pdf", { path });
+export async function pdfText(data: ArrayBuffer, onPage: (page: number, pages: number) => boolean): Promise<string> {
   const pdfjs = await import("pdfjs-dist");
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
   const opening = pdfjs.getDocument({ ...SAFE_PDF, data });

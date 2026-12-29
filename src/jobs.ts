@@ -1,9 +1,9 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
-import { errorText, t } from "./i18n";
+import { errorText, isFrench, t } from "./i18n";
 import { icon, type IconName } from "./icons";
 import { lengthText } from "./length";
-import { pdfText } from "./pdf/open-pdf";
-import type { Settings } from "./settings";
+import { bookText } from "./book-text";
+import { asLanguage, type Settings } from "./settings";
 
 interface Made { path: string; name: string; seconds: number }
 export type Source = { path: string } | { text: string };
@@ -22,7 +22,7 @@ export class Jobs {
   }
 
   private start(row: Row, source: Source): void {
-    const chosen = { ...this.settings() };
+    const chosen = structuredClone(this.settings());
     let stopped = false;
     let speaking = false;
     row.busy(() => {
@@ -33,21 +33,22 @@ export class Jobs {
     this.turn = this.turn.then(async () => {
       if (stopped) return;
       try {
-        const pages = "path" in source && /\.pdf$/i.test(source.path);
         row.state(t("reading"), 0);
-        const text = "text" in source ? source.text : pages
-          ? await pdfText(source.path, (page, all) => {
-            row.state(t("page", { page, pages: all }), 0);
+        const book = "path" in source && /\.(pdf|epub)$/i.test(source.path);
+        const read = "text" in source ? { text: source.text, language: "" } : book
+          ? await bookText(source.path, (key, page, pages) => {
+            row.state(t(key, { page, pages }), 0);
             return !stopped;
           })
-          : await invoke<string>("read_text", { path: source.path });
+          : { text: await invoke<string>("read_text", { path: source.path }), language: "" };
         if (stopped) return;
         speaking = true;
         const progress = new Channel<number>();
         progress.onmessage = (share) => { if (speaking) row.state(t("speaking", { percent: Math.floor(share * 100) }), share); };
         const made = await invoke<Made>("make_mp3", {
           job: {
-            text, pages, french: chosen.fr, english: chosen.en, speed: chosen.speed,
+            text: read.text, pages: book, language: chosen.language, voices: chosen.voices, speed: chosen.speed,
+            first: asLanguage(read.language) ?? (isFrench ? "fr" : "en"),
             source: "path" in source ? source.path : null,
           },
           progress,
