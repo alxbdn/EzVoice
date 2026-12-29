@@ -18,7 +18,13 @@ npm run voices
 npm run tauri dev
 ```
 
-The tests do not need the voices.
+The tests do not need the voices. One test needs the translation model, and passes without a check when it is missing. After a change in the translation, run it:
+
+```powershell
+npm run voices -- --translation
+cd src-tauri/voice
+cargo test --release --test translation
+```
 
 ## Send a pull request
 

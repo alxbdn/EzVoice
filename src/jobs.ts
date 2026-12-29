@@ -3,10 +3,11 @@ import { el, iconButton } from "./elements";
 import { errorText, t } from "./i18n";
 import { lengthText } from "./length";
 import type { Language } from "./settings";
+import { translate } from "./translate";
 
 export interface Made { path: string; name: string; seconds: number }
 export interface Words { text: string; pages: boolean; language: Language | null; first: Language }
-export interface Job { words: Words; name: string | null; source: string | null; folder: string | null; voices: Record<Language, string>; speed: number }
+export interface Job { words: Words; into: Language | null; name: string | null; source: string | null; folder: string | null; voices: Record<Language, string>; speed: number }
 
 const LATEST = 2;
 
@@ -23,14 +24,20 @@ export class Jobs {
 
   private start(row: Row, job: Job): void {
     let speaking = false;
-    row.busy(() => { if (speaking) void invoke("cancel_mp3"); });
+    let stopTranslation = (): void => {};
+    row.busy(() => {
+      stopTranslation();
+      if (speaking) void invoke("cancel_mp3");
+    });
     this.turn = this.turn.then(async () => {
       if (row.stopped) return;
       const progress = new Channel<number>();
       progress.onmessage = (share) => { if (speaking) row.state(t("speaking", { percent: Math.floor(share * 100) }), share); };
-      speaking = true;
       try {
-        const made = await invoke<Made>("make_mp3", { job, progress });
+        const words = await translated(job, row, (stop) => { stopTranslation = stop; });
+        if (row.stopped) return;
+        speaking = true;
+        const made = await invoke<Made>("make_mp3", { job: { ...job, words }, progress });
         speaking = false;
         row.done(made);
         for (const old of [...this.list.querySelectorAll(".done")].slice(LATEST)) old.remove();
@@ -40,6 +47,16 @@ export class Jobs {
       }
     });
   }
+}
+
+async function translated({ words, into }: Job, row: Row, running: (stop: () => void) => void): Promise<Words> {
+  if (!into) return words;
+  const { done, stop } = translate(words, into, true, ({ share }) => {
+    if (!row.stopped) row.state(t("translating", { percent: Math.floor(share * 100) }), share);
+  });
+  running(stop);
+  const { text } = await done;
+  return { ...words, text, language: into, first: into };
 }
 
 function madeRow(made: Made): HTMLLIElement {

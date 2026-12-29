@@ -38,6 +38,14 @@ _Avoid_: Recording, voice message
 A part of a **Dictation**, cut in a pause, 30 seconds at most. The pieces are written one after the other while the person speaks.
 _Avoid_: Chunk, segment
 
+**Translation**:
+The **Source** in another language, shown in its place. The preview and the MP3 use the one that is shown.
+_Avoid_: Target text
+
+**Passage**:
+A part of a **Source** that is translated in one go: one or more sentences, 300 characters at most. The Markdown, the code and the line breaks between the passages stay as they are.
+_Avoid_: Chunk, segment
+
 ### Speech
 
 **Voice**:

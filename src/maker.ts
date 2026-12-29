@@ -20,7 +20,7 @@ export class Maker {
   private timer = 0;
 
   constructor(
-    private readonly editor: Pick<Editor, "empty" | "words" | "place" | "title" | "proposal">, private readonly settings: Settings,
+    private readonly editor: Pick<Editor, "empty" | "work" | "place" | "title" | "proposal">, private readonly settings: Settings,
     private readonly player: Pick<Player, "play" | "stop">, private readonly jobs: Pick<Jobs, "add">, private readonly onPreview: () => void,
   ) {
     this.preview.addEventListener("click", () => {
@@ -29,7 +29,7 @@ export class Maker {
     });
     this.make.addEventListener("click", () => {
       player.stop();
-      jobs.add({ words: editor.words, voices: { ...settings.voices }, speed: settings.speed, ...this.place });
+      jobs.add({ ...editor.work, voices: { ...settings.voices }, speed: settings.speed, ...this.place });
       this.forgetName();
     });
     this.name.addEventListener("input", () => this.draw());

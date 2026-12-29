@@ -31,6 +31,9 @@ question|réponse|section|table|voiture|maison|ville|image|lettre|tonne|étape|�
 
 static ENGLISH: LazyLock<Vec<Shorthand>> = LazyLock::new(|| {
     compile(&[
+        (r"(^|[^\w.,$€£])(\d[\d,]*(?:\.\d+)?)\s?([€£])($|\W)", |c| {
+            format!("{}{}{}{}", &c[1], &c[3], &c[2], &c[4])
+        }),
         (r"\bpp\.\s*(\d)", |c| format!("pages {}", &c[1])),
         (r"\b(?:p\.\s*|p\s)(\d)", |c| format!("page {}", &c[1])),
         (r"\b([Cc]f\.?|[Ss]ee) p(\d)", |c| format!("{} page {}", &c[1], &c[2])),

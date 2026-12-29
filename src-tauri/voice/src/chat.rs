@@ -317,6 +317,7 @@ mod tests {
             ("Voir [la doc](https://example.com/a?b=1).", French, "Voir la doc."),
             ("Edit `server.py`, line 42.", English, "Edit server dot PY, line forty-two."),
             ("It is 3x faster.", English, "It is three times faster."),
+            ("The bus costs 2.40 €.", English, "The bus costs two euros and forty cents."),
             ("La lettre c vient après la lettre b.", French, "La lettre C vient après la lettre B."),
             ("Relance ai-tts-offline et pocket-tts.", French, "Relance IA TTS offline et pocket-TTS."),
             ("Fais 5 km à pied, c'est-à-dire peu.", French, "Fais cinq kilomètres à pied, c'est-à-dire peu."),

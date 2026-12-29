@@ -31,6 +31,7 @@ Everything runs on your computer: no account, no subscription, no cloud, no tele
 
 - **Preview**: hear the start of your own text, 30 seconds at most, before you make the MP3
 - **Dictation**: speak in one of the 25 languages that it knows, and the words are written for you, with their punctuation
+- **Translation**, as an option: from one of the seven languages to another, on your computer. You can read and correct the translation before you hear it
 - **Files**: `.txt`, `.md`, `.pdf` and DRM-free `.epub`. Drop one on the window or choose it. Its text opens in the window, where you can change it. You can also write or paste a text
 - **Scanned PDFs**: the text recognition of Windows reads pages that are only pictures
 - **Clean reading of PDFs**: the text is read in the order of the columns, without headers, page numbers and footnotes
@@ -90,6 +91,8 @@ npm run tauri build    # build the release app
 
 `npm run voices` downloads about 2.2 GB from Hugging Face, checks each file, and makes the models of the voices smaller. The app then needs about 1.6 GB. To leave out a language, delete its folder in `src-tauri/voices/` before you build. To leave out the dictation, delete `encoder.onnx` in `src-tauri/dictation/`: the microphone button then stays hidden.
 
+To add the translation, run `npm run voices -- --translation`: it downloads 1.1 GB more. Without its files, the Translate button stays hidden. An installer cannot be larger than 2 GB, so it cannot hold the voices, the dictation and the translation together.
+
 The interface lives in `src/`, the app in `src-tauri/`, and the speech engine in `src-tauri/voice/`. Before you open a pull request, run the checks that CI runs: [CONTRIBUTING.md](.github/CONTRIBUTING.md) lists them.
 
 Bug reports and ideas are welcome in the [issues](https://github.com/alxbdn/EzVoice/issues). See [architecture.md](architecture.md) for how the code is organized, [GLOSSARY.md](GLOSSARY.md) for the words it uses, [docs/adr](docs/adr) for why things are the way they are, and the [code of conduct](.github/CODE_OF_CONDUCT.md).
@@ -102,7 +105,7 @@ EzVoice is free. If it saves you time, you can [buy me a coffee](https://www.buy
 
 ## Credits and license
 
-The speech models are [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) by Kyutai, under CC BY 4.0. The voices come from the Unmute Voice Donation Project, the CML-TTS Dataset and Kyutai: [NOTICE.txt](src-tauri/voices/NOTICE.txt) lists the source of each one. The dictation is [Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra) by Moondream, made from Parakeet TDT 0.6B v3 by NVIDIA, under CC BY 4.0: see its [NOTICE.txt](src-tauri/dictation/NOTICE.txt). The MP3 files are made with [LAME](https://lame.sourceforge.io/) (LGPL).
+The speech models are [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) by Kyutai, under CC BY 4.0. The voices come from the Unmute Voice Donation Project, the CML-TTS Dataset and Kyutai: [NOTICE.txt](src-tauri/voices/NOTICE.txt) lists the source of each one. The dictation is [Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra) by Moondream, made from Parakeet TDT 0.6B v3 by NVIDIA, under CC BY 4.0: see its [NOTICE.txt](src-tauri/dictation/NOTICE.txt). The translation is [Hy-MT3-1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B) by Tencent, under the Apache License 2.0: see its [NOTICE.txt](src-tauri/translation/NOTICE.txt). The MP3 files are made with [LAME](https://lame.sourceforge.io/) (LGPL).
 
 The PDF and EPUB reading comes from [EzReader](https://github.com/alxbdn/EzReader), a PDF reader and editor that started as a fork of [PDF Rider](https://github.com/pleymor/pdf-rider) by pleymor. PDF rendering uses [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla.
 
