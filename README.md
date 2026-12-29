@@ -6,7 +6,7 @@
 
 **Turn a text, a PDF or a book into an MP3, on Windows.**
 
-Drop a file, get an MP3 next to it. Fourteen voices in seven languages.<br>
+Write, paste or drop a text, hear it, then make the MP3. Fourteen voices in seven languages.<br>
 Everything runs on your computer: no account, no subscription, no cloud, no telemetry.
 
 [![Platform](https://img.shields.io/badge/platform-Windows-informational?style=flat-square)](#build-from-source)
@@ -20,7 +20,7 @@ Everything runs on your computer: no account, no subscription, no cloud, no tele
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/ezvoice-dark.png">
-  <img src=".github/readme/ezvoice-light.png" alt="EzVoice: a drop area for files, the list of finished MP3 files, and the choice of language, voices and speed" width="860">
+  <img src=".github/readme/ezvoice-light.png" alt="EzVoice: a conversation with a text, the voices that can read it and the finished MP3 file, next to the choice of language, voices and speed" width="860">
 </picture>
 
 </div>
@@ -29,13 +29,14 @@ Everything runs on your computer: no account, no subscription, no cloud, no tele
 
 ## Features
 
-- **Files**: `.txt`, `.md`, `.pdf` and DRM-free `.epub`. Drop them on the window, choose them, or paste a text
+- **Preview**: hear the start of your own text with each voice before you make the MP3
+- **Files**: `.txt`, `.md`, `.pdf` and DRM-free `.epub`. Drop them on the window, choose them, or write a text
 - **Scanned PDFs**: the text recognition of Windows reads pages that are only pictures
 - **Clean reading of PDFs**: the text is read in the order of the columns, without headers, page numbers and footnotes
 - **Languages**: EzVoice finds the language of each part of the text, or you choose one
 - **Numbers, dates, times, prices, units and Roman numerals** are read as words, with the rules of each language
 - **Speed**: from 0.5× to 2×, at the same pitch
-- **Several files at once**: they wait in a list, and you can listen to each MP3 or open its folder
+- **Several files at once**: one click makes all the MP3 files, one after the other
 - **Your files stay as they are**: EzVoice never replaces a file. A second MP3 gets a number after its name
 
 The interface is in English and French, with a light and a dark theme.

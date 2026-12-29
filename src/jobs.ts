@@ -1,85 +1,68 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
-import { errorText, isFrench, t } from "./i18n";
-import { icon, type IconName } from "./icons";
+import { el, iconButton } from "./elements";
+import { errorText, t } from "./i18n";
 import { lengthText } from "./length";
-import { bookText } from "./book-text";
-import { asLanguage, type Settings } from "./settings";
+import type { Language } from "./settings";
 
-interface Made { path: string; name: string; seconds: number }
-export type Source = { path: string } | { text: string };
-
-const fileName = (path: string): string => path.split(/[\\/]/).pop() ?? path;
+export interface Made { path: string; name: string; seconds: number }
+export interface Words { text: string; pages: boolean; language: Language | null; first: Language }
+export interface Job { words: Words; source: string | null; voices: Record<Language, string>; speed: number }
 
 export class Jobs {
   private turn: Promise<void> = Promise.resolve();
 
-  constructor(private readonly list: HTMLElement, private readonly settings: () => Settings) {}
+  constructor(private readonly onMade: (made: Made) => void) {}
 
-  add(source: Source): void {
-    const row = new Row("path" in source ? fileName(source.path) : source.text.trim().slice(0, 80));
-    this.list.prepend(row.el);
-    this.start(row, source);
+  add(list: HTMLElement, job: Job): Row {
+    const row = new Row();
+    list.append(row.el);
+    this.start(row, job);
+    return row;
   }
 
-  private start(row: Row, source: Source): void {
-    const chosen = structuredClone(this.settings());
-    let stopped = false;
+  private start(row: Row, job: Job): void {
     let speaking = false;
-    row.busy(() => {
-      stopped = true;
-      if (speaking) void invoke("cancel_mp3");
-      row.el.remove();
-    });
+    row.busy(() => { if (speaking) void invoke("cancel_mp3"); });
     this.turn = this.turn.then(async () => {
-      if (stopped) return;
+      if (row.stopped) return;
+      const progress = new Channel<number>();
+      progress.onmessage = (share) => { if (speaking) row.state(t("speaking", { percent: Math.floor(share * 100) }), share); };
+      speaking = true;
       try {
-        row.state(t("reading"), 0);
-        const book = "path" in source && /\.(pdf|epub)$/i.test(source.path);
-        const read = "text" in source ? { text: source.text, language: "" } : book
-          ? await bookText(source.path, (key, page, pages) => {
-            row.state(t(key, { page, pages }), 0);
-            return !stopped;
-          })
-          : { text: await invoke<string>("read_text", { path: source.path }), language: "" };
-        if (stopped) return;
-        speaking = true;
-        const progress = new Channel<number>();
-        progress.onmessage = (share) => { if (speaking) row.state(t("speaking", { percent: Math.floor(share * 100) }), share); };
-        const made = await invoke<Made>("make_mp3", {
-          job: {
-            text: read.text, pages: book, language: chosen.language, voices: chosen.voices, speed: chosen.speed,
-            first: asLanguage(read.language) ?? (isFrench ? "fr" : "en"),
-            source: "path" in source ? source.path : null,
-          },
-          progress,
-        });
+        const made = await invoke<Made>("make_mp3", { job, progress });
         speaking = false;
-        row.done(made, () => this.start(row, source));
+        row.done(made);
+        this.onMade(made);
       } catch (error) {
         speaking = false;
-        if (!stopped) row.failed(errorText(error), () => this.start(row, source));
+        if (!row.stopped) row.failed(errorText(error), () => this.start(row, job));
       }
     });
   }
 }
 
-class Row {
-  readonly el = document.createElement("li");
-  private readonly status = document.createElement("div");
-  private readonly track = document.createElement("div");
-  private readonly bar = document.createElement("div");
-  private readonly actions = document.createElement("div");
+export function madeRow(made: Made): HTMLLIElement {
+  const status = el("div", "state", { textContent: t("done", { name: made.name, length: lengthText(made.seconds) }), title: made.path });
+  const open = (command: string) => (): void => {
+    invoke(command, { path: made.path }).catch((error) => { status.textContent = errorText(error); });
+  };
+  return el("li", "job done", {}, el("div", "about", {}, status), el("div", "actions", {},
+    iconButton("play", t("listen"), open("listen")), iconButton("folder", t("folder"), open("show_in_folder"))));
+}
 
-  constructor(title: string) {
-    this.el.className = "job";
-    const name = Object.assign(document.createElement("div"), { className: "name", textContent: title, title });
-    const about = Object.assign(document.createElement("div"), { className: "about" });
-    this.status.className = "state";
-    this.track.className = "track";
-    this.track.append(this.bar);
-    this.actions.style.display = "flex";
-    about.append(name, this.status, this.track);
-    this.el.append(about, this.actions);
+export class Row {
+  private readonly status = el("div", "state");
+  private readonly bar = el("div", "");
+  private readonly track = el("div", "track", {}, this.bar);
+  private readonly actions = el("div", "actions");
+  el = el("li", "job", {}, el("div", "about", {}, this.status, this.track), this.actions);
+  private onStop: (() => void) | null = null;
+  stopped = false;
+
+  remove(): void {
+    this.stopped = true;
+    this.onStop?.();
+    this.el.remove();
   }
 
   state(text: string, share: number): void {
@@ -87,45 +70,27 @@ class Row {
     this.bar.style.width = `${share * 100}%`;
   }
 
-  busy(stop: () => void): void {
-    this.show("job", true);
-    this.state(t("waiting"), 0);
-    this.buttons([["x", t("stop"), stop]]);
+  busy(onStop: () => void): void {
+    this.show("job", t("waiting"), onStop);
+    this.actions.replaceChildren(iconButton("x", t("stop"), () => this.remove()));
   }
 
-  done(made: Made, again: () => void): void {
-    this.show("job done", false);
-    this.state(t("done", { name: made.name, length: lengthText(made.seconds) }), 1);
-    this.buttons([
-      ["play", t("listen"), () => this.open("listen", made.path)],
-      ["folder", t("folder"), () => this.open("show_in_folder", made.path)],
-      ["again", t("again"), again],
-      ["x", t("remove"), () => this.el.remove()],
-    ]);
+  done(made: Made): void {
+    this.onStop = null;
+    const done = madeRow(made);
+    this.el.replaceWith(done);
+    this.el = done;
   }
 
   failed(text: string, again: () => void): void {
-    this.show("job failed", false);
-    this.state(text, 0);
-    this.buttons([["again", t("again"), again], ["x", t("remove"), () => this.el.remove()]]);
+    this.show("job failed", text, null);
+    this.actions.replaceChildren(iconButton("again", t("again"), again), iconButton("x", t("remove"), () => this.remove()));
   }
 
-  private open(command: string, path: string): void {
-    invoke(command, { path }).catch((error) => { this.status.textContent = errorText(error); });
-  }
-
-  private show(classes: string, working: boolean): void {
+  private show(classes: string, text: string, onStop: (() => void) | null): void {
     this.el.className = classes;
-    this.track.hidden = !working;
-  }
-
-  private buttons(wanted: [IconName, string, () => void][]): void {
-    this.actions.replaceChildren(...wanted.map(([name, title, run]) => {
-      const button = Object.assign(document.createElement("button"), { className: "icon-btn", type: "button", title });
-      button.append(icon(name));
-      button.setAttribute("aria-label", title);
-      button.addEventListener("click", run);
-      return button;
-    }));
+    this.onStop = onStop;
+    this.track.hidden = !onStop;
+    this.state(text, 0);
   }
 }

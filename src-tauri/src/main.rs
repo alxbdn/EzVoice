@@ -6,15 +6,16 @@ mod stretch;
 
 use ezvoice_engine::engine::SAMPLE_RATE;
 use ezvoice_engine::language::Language;
-use ezvoice_engine::narrator::{lines_of_pages, lines_of_text, Narrator, Voices};
+use ezvoice_engine::narrator::{extracts, lines_of_pages, lines_of_text, Extract, Line, Narrator, Voices};
 use ezvoice_engine::pack::Pack;
 use ezvoice_engine::source::decode;
 use mp3::Encoder;
 use serde::{Deserialize, Serialize};
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, PoisonError};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
+use stretch::Stretch;
 use tauri::ipc::{Channel, Response};
 use tauri::{AppHandle, Manager, State};
 
@@ -25,19 +26,33 @@ type Outcome<T> = Result<T, String>;
 
 #[derive(Default)]
 struct Studio {
-    narrator: Mutex<Option<Narrator>>,
+    narrator: Mutex<Option<Arc<Narrator>>>,
     cancelled: AtomicBool,
+    previews: AtomicUsize,
     made: Mutex<Vec<PathBuf>>,
 }
 
 #[derive(Deserialize)]
-struct Job {
+struct Words {
     text: String,
-    source: Option<PathBuf>,
     pages: bool,
     language: Option<Language>,
     first: Language,
+}
+
+#[derive(Deserialize)]
+struct Job {
+    words: Words,
+    source: Option<PathBuf>,
     voices: Voices,
+    speed: f32,
+}
+
+#[derive(Deserialize)]
+struct Preview {
+    lines: Vec<String>,
+    language: Language,
+    voice: String,
     speed: f32,
 }
 
@@ -103,32 +118,81 @@ fn place_for(app: &AppHandle, job: &Job) -> Outcome<PathBuf> {
     }
     let folder = app.path().audio_dir().map_err(|_| "cannot-write")?.join("EzVoice");
     std::fs::create_dir_all(&folder).map_err(|_| "cannot-write")?;
-    Ok(mp3::free_place(&folder, &mp3::name_from(&job.text)))
+    Ok(mp3::free_place(&folder, &mp3::name_from(&job.words.text)))
+}
+
+fn narrator(app: &AppHandle, studio: &Studio) -> Outcome<Arc<Narrator>> {
+    let mut narrator = studio.narrator.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(narrator) = &*narrator {
+        return Ok(narrator.clone());
+    }
+    let pack = pack(app)?;
+    if pack.languages().is_empty() {
+        return Err("no-voices".into());
+    }
+    Ok(narrator.insert(Arc::new(Narrator::new(pack))).clone())
+}
+
+fn lines_of(narrator: &Narrator, words: &Words) -> Outcome<Vec<Line>> {
+    let texts = if words.pages { lines_of_pages(&words.text) } else { lines_of_text(&words.text) };
+    if texts.is_empty() {
+        return Err("no-text".into());
+    }
+    Ok(narrator.lines(texts, words.language, words.first))
+}
+
+fn allowed(speed: f32) -> f32 {
+    speed.clamp(*SPEEDS.start(), *SPEEDS.end())
+}
+
+#[tauri::command(async)]
+fn propose(app: AppHandle, studio: State<Studio>, words: Words) -> Outcome<Vec<Extract>> {
+    Ok(extracts(&lines_of(&*narrator(&app, &studio)?, &words)?))
+}
+
+fn sound_bytes(samples: &[f32]) -> Response {
+    Response::new(samples.iter().flat_map(|sample| sample.to_le_bytes()).collect::<Vec<u8>>())
+}
+
+#[tauri::command(async)]
+fn preview(app: AppHandle, studio: State<Studio>, preview: Preview, sound: Channel<Response>) -> Outcome<usize> {
+    let ticket = studio.previews.fetch_add(1, Ordering::Relaxed) + 1;
+    let narrator = narrator(&app, &studio)?;
+    let lines = narrator.lines(preview.lines, Some(preview.language), preview.language);
+    let voices = Voices::from([(preview.language, preview.voice)]);
+    let mut stretch = Stretch::new(allowed(preview.speed));
+    let mut sent = 0;
+    let mut send = |samples: Vec<f32>| {
+        if samples.is_empty() {
+            return true;
+        }
+        sent += 1;
+        sound.send(sound_bytes(&samples)).is_ok()
+    };
+    narrator
+        .read(&lines, &voices, &mut |audio, _| {
+            studio.previews.load(Ordering::Relaxed) == ticket && send(stretch.push(audio))
+        })
+        .map_err(|error| error.to_string())?;
+    send(stretch.finish());
+    Ok(sent)
+}
+
+#[tauri::command]
+fn stop_preview(studio: State<Studio>) {
+    studio.previews.fetch_add(1, Ordering::Relaxed);
 }
 
 #[tauri::command(async)]
 fn make_mp3(app: AppHandle, studio: State<Studio>, job: Job, progress: Channel<f32>) -> Outcome<Made> {
-    let mut narrator = studio.narrator.lock().unwrap_or_else(PoisonError::into_inner);
     studio.cancelled.store(false, Ordering::Relaxed);
-    let lines = if job.pages { lines_of_pages(&job.text) } else { lines_of_text(&job.text) };
-    if lines.is_empty() {
-        return Err("no-text".into());
-    }
-    let narrator = match &mut *narrator {
-        Some(narrator) => narrator,
-        empty => {
-            let pack = pack(&app)?;
-            if pack.languages().is_empty() {
-                return Err("no-voices".into());
-            }
-            empty.insert(Narrator::new(pack))
-        }
-    };
-    let speed = job.speed.clamp(*SPEEDS.start(), *SPEEDS.end());
+    let narrator = narrator(&app, &studio)?;
+    let lines = lines_of(&narrator, &job.words)?;
+    let speed = allowed(job.speed);
     let mut encoder = Encoder::start(place_for(&app, &job)?, speed, SAMPLE_RATE)?;
     let (mut samples, mut writable) = (0, true);
     narrator
-        .read(&lines, job.language, job.first, &job.voices, &mut |audio, share| {
+        .read(&lines, &job.voices, &mut |audio, share| {
             samples += audio.len();
             writable = encoder.write(audio);
             let _ = progress.send(share);
@@ -189,6 +253,9 @@ fn main() {
             read_book,
             ocr_languages,
             ocr_image,
+            propose,
+            preview,
+            stop_preview,
             make_mp3,
             cancel_mp3,
             listen,

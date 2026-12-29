@@ -14,7 +14,7 @@ EzVoice reads the files you give it and makes MP3 files. The MP3 goes next to th
 
 ## What EzVoice stores on your computer
 
-EzVoice saves your settings on your computer only: the language, the voice of each language, and the speed. It does not keep your texts or a list of your files.
+EzVoice saves your settings on your computer only: the language, the voice of each language, and the speed. It does not keep your texts or a list of your files. A preview is played and never saved, and the conversation is gone when you close the window.
 
 ## Network access
 

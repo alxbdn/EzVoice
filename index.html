@@ -9,25 +9,25 @@
   </head>
   <body>
     <main>
-      <section id="drop">
+      <section id="chat">
         <div id="invite">
           <svg class="line-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3" /></svg>
-          <h1 data-text="dropTitle"></h1>
-          <p data-text="dropHint"></p>
-          <div class="row">
-            <button id="choose" class="btn btn-primary" data-text="chooseFile"></button>
-            <button id="write" class="btn" data-text="writeText"></button>
-          </div>
+          <h1 data-text="inviteTitle"></h1>
+          <p data-text="inviteHint"></p>
         </div>
-        <form id="writing" hidden>
-          <textarea id="text" class="input" data-hint="textHint" spellcheck="false"></textarea>
-          <div class="row end">
-            <button id="leave" type="button" class="btn" data-text="cancel"></button>
-            <button id="make" type="submit" class="btn btn-primary" data-text="makeMp3" disabled></button>
+        <ol id="messages" aria-live="polite"></ol>
+      </section>
+      <div id="bottom">
+        <button id="make-all" class="btn" type="button" hidden></button>
+        <form id="composer">
+          <textarea id="text" rows="1" spellcheck="false"></textarea>
+          <div class="tools">
+            <button id="choose" class="icon-btn" type="button" data-title="chooseFile"></button>
+            <button id="send" class="icon-btn send" type="submit" data-title="send" disabled></button>
           </div>
         </form>
-      </section>
-      <section id="settings">
+      </div>
+      <aside id="panel">
         <div class="setting">
           <label class="label" for="language" data-text="language"></label>
           <select id="language" class="select"></select>
@@ -37,8 +37,8 @@
           <label class="label" for="speed"><span data-text="speed"></span><output id="speed-value" for="speed"></output></label>
           <input id="speed" type="range" min="0.5" max="2" step="0.05" />
         </div>
-      </section>
-      <ul id="jobs" aria-live="polite"></ul>
+        <div id="latest" class="setting" hidden><span class="label" data-text="latest"></span><ul id="latest-files"></ul></div>
+      </aside>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
