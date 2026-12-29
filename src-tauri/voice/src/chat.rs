@@ -23,6 +23,8 @@ const READ_AS_WORDS: &[&str] = &[
     "dr", "st", "ft", "hmm", "mm", "pst", "psst", "brr", "grr", "pfff", "pff", "nth", "th",
 ];
 
+const UNIT_LETTERS: &str = "ghlmst";
+
 macro_rules! pattern {
     ($name:ident, $text:expr) => {
         static $name: LazyLock<Regex> = LazyLock::new(|| Regex::new($text).expect("valid pattern"));
@@ -56,7 +58,7 @@ pattern!(CARD, r"\b(RTX|GTX|RX)\s?(\d0)([1-9]0)\b");
 pattern!(LETTERS_DIGITS, r"\b([A-Za-z]{2,})(\d+)\b");
 pattern!(DIGITS_LETTER, r"\b(\d+)([BKM])\b");
 pattern!(PARAMETERS, r"\b(\d+(?:[.,]\d+)?)\s?([BM])\s(?:de\s)?(param\p{L}*)");
-pattern!(ALONE, r"(^|[\s(,\x22])([b-z])($|[\s),.;:!?\x22])");
+pattern!(ALONE, r"(^|\d\s|[\s(,\x22])([b-z])($|[\s),.;:!?\x22])");
 pattern!(IDENTIFIER, r"\b[a-z0-9]+(?:-[a-z0-9]+){2,}\b");
 pattern!(NO_VOWEL, r"(^|[^\d\s]\s|[^\w\s'’])([b-df-hj-np-tv-xz]{2,5})\b");
 pattern!(PER_SECOND, r"(\p{L}+)/s\b");
@@ -187,6 +189,9 @@ pub fn say(line: &str, language: Language) -> String {
         format!("{} {letter}", &c[1])
     });
     let text = ALONE.replace_all(&text, |c: &Captures| {
+        if c[1].starts_with(char::is_numeric) && UNIT_LETTERS.contains(&c[2]) {
+            return c[0].to_string();
+        }
         let letter = if language != Language::English && matches!(&c[2], "y" | "e" | "o") {
             c[2].to_string()
         } else {
@@ -323,6 +328,17 @@ mod tests {
                 "Un modèle de trente milliards de paramètres, ou sept bé.",
             ),
             ("A 30B parameter model.", English, "A thirty billion parameter model."),
+            ("Il répond en 1,5 s environ.", French, "Il répond en un virgule cinq seconde environ."),
+            ("Attends 10 s, puis fais 5 m.", French, "Attends dix secondes, puis fais cinq mètres."),
+            (
+                "Mets 250 g de farine et 2 l d'eau.",
+                French,
+                "Mets deux cent cinquante grammes de farine et deux litres d'eau.",
+            ),
+            ("It answers in about 1.5 s.", English, "It answers in about one point five seconds."),
+            ("Run 100 m with 5 g.", English, "Run one hundred meters with five grams."),
+            ("Tarda 1,5 s.", Language::Spanish, "Tarda uno coma cinco segundos."),
+            ("Es dauert 10 s.", Language::German, "Es dauert zehn Sekunden."),
             ("Écris et/ou lis à 5 km/h.", French, "Écris et ou lis à cinq kilomètres par heure."),
         ] {
             assert_eq!(spoken(reply, language), expected, "{reply}");
