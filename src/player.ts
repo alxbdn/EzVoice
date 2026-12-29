@@ -1,8 +1,9 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import type { Language } from "./settings";
 
-export interface Extract { language: Language; lines: string[]; whole: boolean }
-export interface Preview { lines: string[]; language: Language; voice: string; speed: number }
+export interface Line { text: string; language: Language }
+export interface Extract { lines: Line[]; whole: boolean }
+export interface Preview { lines: Line[]; voices: Record<Language, string>; speed: number }
 export type Playing = "loading" | "playing" | "stopped";
 
 const RATE = 24_000;

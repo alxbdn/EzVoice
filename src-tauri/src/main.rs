@@ -9,7 +9,9 @@ mod stretch;
 use dictation::{Dictations, Heard};
 use ezvoice_engine::engine::SAMPLE_RATE;
 use ezvoice_engine::language::Language;
-use ezvoice_engine::narrator::{extracts, lines_of_pages, lines_of_text, Extract, Line, Narrator, Voices};
+use ezvoice_engine::narrator::{
+    extract, likely_seconds, lines_of_pages, lines_of_text, start_of, Extract, Line, Narrator, Voices,
+};
 use ezvoice_engine::pack::Pack;
 use ezvoice_engine::source::decode;
 use ezvoice_engine::transcriber::is_ready;
@@ -46,18 +48,37 @@ struct Words {
 }
 
 #[derive(Deserialize)]
+struct Place {
+    name: Option<String>,
+    source: Option<PathBuf>,
+    folder: Option<PathBuf>,
+}
+
+#[derive(Serialize)]
+struct Destination {
+    name: String,
+    folder: PathBuf,
+}
+
+#[derive(Serialize)]
+struct Proposal {
+    extract: Extract,
+    seconds: f32,
+}
+
+#[derive(Deserialize)]
 struct Job {
     words: Words,
-    source: Option<PathBuf>,
+    #[serde(flatten)]
+    place: Place,
     voices: Voices,
     speed: f32,
 }
 
 #[derive(Deserialize)]
 struct Preview {
-    lines: Vec<String>,
-    language: Language,
-    voice: String,
+    lines: Vec<Line>,
+    voices: Voices,
     speed: f32,
 }
 
@@ -117,13 +138,33 @@ fn languages(app: AppHandle) -> Outcome<Vec<Language>> {
     Ok(pack(&app)?.languages())
 }
 
-fn place_for(app: &AppHandle, job: &Job) -> Outcome<PathBuf> {
-    if let Some((folder, name)) = job.source.as_deref().and_then(|file| Some((file.parent()?, file.file_stem()?))) {
-        return Ok(mp3::free_place(folder, &name.to_string_lossy()));
+fn place_for(app: &AppHandle, place: &Place, text: &str) -> Outcome<PathBuf> {
+    let source = place.source.as_deref();
+    let name = place
+        .name
+        .as_deref()
+        .and_then(mp3::chosen_name)
+        .or_else(|| source?.file_stem().map(|stem| stem.to_string_lossy().into()))
+        .unwrap_or_else(|| mp3::name_from(text));
+    if let Some(folder) = &place.folder {
+        if !folder.is_absolute() || !folder.is_dir() {
+            return Err("no-folder".into());
+        }
+        return Ok(mp3::free_place(folder, &name));
+    }
+    if let Some(folder) = source.and_then(Path::parent) {
+        return Ok(mp3::free_place(folder, &name));
     }
     let folder = app.path().audio_dir().map_err(|_| "cannot-write")?.join("EzVoice");
     std::fs::create_dir_all(&folder).map_err(|_| "cannot-write")?;
-    Ok(mp3::free_place(&folder, &mp3::name_from(&job.words.text)))
+    Ok(mp3::free_place(&folder, &name))
+}
+
+#[tauri::command(async)]
+fn destination(app: AppHandle, place: Place, text: String) -> Outcome<Destination> {
+    let path = place_for(&app, &place, &text)?;
+    let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    Ok(Destination { name, folder: path.parent().unwrap_or(&path).to_path_buf() })
 }
 
 fn narrator(app: &AppHandle, studio: &Studio) -> Outcome<Arc<Narrator>> {
@@ -138,12 +179,12 @@ fn narrator(app: &AppHandle, studio: &Studio) -> Outcome<Arc<Narrator>> {
     Ok(narrator.insert(Arc::new(Narrator::new(pack))).clone())
 }
 
-fn lines_of(narrator: &Narrator, words: &Words) -> Outcome<Vec<Line>> {
+fn texts_of(words: &Words) -> Outcome<Vec<String>> {
     let texts = if words.pages { lines_of_pages(&words.text) } else { lines_of_text(&words.text) };
     if texts.is_empty() {
         return Err("no-text".into());
     }
-    Ok(narrator.lines(texts, words.language, words.first))
+    Ok(texts)
 }
 
 fn allowed(speed: f32) -> f32 {
@@ -151,8 +192,12 @@ fn allowed(speed: f32) -> f32 {
 }
 
 #[tauri::command(async)]
-fn propose(app: AppHandle, studio: State<Studio>, words: Words) -> Outcome<Vec<Extract>> {
-    Ok(extracts(&lines_of(&*narrator(&app, &studio)?, &words)?))
+fn propose(app: AppHandle, studio: State<Studio>, words: Words) -> Outcome<Proposal> {
+    let texts = texts_of(&words)?;
+    let start = start_of(&texts);
+    let mut extract = extract(&narrator(&app, &studio)?.lines(start.clone(), words.language, words.first));
+    extract.whole &= start == texts;
+    Ok(Proposal { extract, seconds: likely_seconds(&texts) })
 }
 
 fn sound_bytes(samples: &[f32]) -> Response {
@@ -163,8 +208,6 @@ fn sound_bytes(samples: &[f32]) -> Response {
 fn preview(app: AppHandle, studio: State<Studio>, preview: Preview, sound: Channel<Response>) -> Outcome<usize> {
     let ticket = studio.previews.fetch_add(1, Ordering::Relaxed) + 1;
     let narrator = narrator(&app, &studio)?;
-    let lines = narrator.lines(preview.lines, Some(preview.language), preview.language);
-    let voices = Voices::from([(preview.language, preview.voice)]);
     let mut stretch = Stretch::new(allowed(preview.speed));
     let mut sent = 0;
     let mut send = |samples: Vec<f32>| {
@@ -175,7 +218,7 @@ fn preview(app: AppHandle, studio: State<Studio>, preview: Preview, sound: Chann
         sound.send(sound_bytes(&samples)).is_ok()
     };
     narrator
-        .read(&lines, &voices, &mut |audio, _| {
+        .read(&preview.lines, &preview.voices, &mut |audio, _| {
             studio.previews.load(Ordering::Relaxed) == ticket && send(stretch.push(audio))
         })
         .map_err(|error| error.to_string())?;
@@ -192,9 +235,9 @@ fn stop_preview(studio: State<Studio>) {
 fn make_mp3(app: AppHandle, studio: State<Studio>, job: Job, progress: Channel<f32>) -> Outcome<Made> {
     studio.cancelled.store(false, Ordering::Relaxed);
     let narrator = narrator(&app, &studio)?;
-    let lines = lines_of(&narrator, &job.words)?;
+    let lines = narrator.lines(texts_of(&job.words)?, job.words.language, job.words.first);
     let speed = allowed(job.speed);
-    let mut encoder = Encoder::start(place_for(&app, &job)?, speed, SAMPLE_RATE)?;
+    let mut encoder = Encoder::start(place_for(&app, &job.place, &job.words.text)?, speed, SAMPLE_RATE)?;
     let (mut samples, mut writable) = (0, true);
     narrator
         .read(&lines, &job.voices, &mut |audio, share| {
@@ -272,7 +315,16 @@ fn threads() -> usize {
     std::thread::available_parallelism().map_or(1, |count| count.get()).min(MOST_THREADS)
 }
 
+fn text_scale() -> f64 {
+    windows::UI::ViewManagement::UISettings::new().and_then(|settings| settings.TextScaleFactor()).unwrap_or(1.0)
+}
+
 fn main() {
+    let mut context = tauri::generate_context!();
+    for window in &mut context.config_mut().app.windows {
+        window.width *= text_scale();
+        window.height *= text_scale();
+    }
     xn::set_num_threads(threads());
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -284,6 +336,7 @@ fn main() {
             read_book,
             ocr_languages,
             ocr_image,
+            destination,
             propose,
             preview,
             stop_preview,
@@ -295,6 +348,6 @@ fn main() {
             listen,
             show_in_folder
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("EzVoice cannot start");
 }

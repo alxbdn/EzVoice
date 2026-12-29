@@ -7,15 +7,11 @@ The words EzVoice uses for what goes in, what comes out, and what speaks.
 ### Work
 
 **Source**:
-What the person gives to EzVoice: a file, or a text typed or pasted in the window.
+What the person gives to EzVoice: a file, or a text typed, pasted or dictated in the window. There is one at a time.
 _Avoid_: Document, input
 
-**Message**:
-A **Source** in the conversation, with the answer of EzVoice under it: the **Voices** to hear, and the MP3 files made from it.
-_Avoid_: Card, chat bubble
-
 **Extract**:
-The first sentences of a **Source** in one language, 300 characters at most. A **Source** in two languages has two extracts.
+The first sentences of a **Source**, 480 characters at most, which is about 30 seconds.
 _Avoid_: Sample, excerpt
 
 **Preview**:
@@ -35,7 +31,7 @@ A **Line** written the way it is said, without digits, symbols and abbreviations
 _Avoid_: Normalized text
 
 **Dictation**:
-What the person says into the microphone, written as text in the field. It becomes a **Source** when it is sent.
+What the person says into the microphone, written as text where the cursor is. It becomes a part of the **Source**.
 _Avoid_: Recording, voice message
 
 **Piece**:

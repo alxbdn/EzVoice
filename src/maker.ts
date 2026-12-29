@@ -1,0 +1,106 @@
+import { invoke } from "@tauri-apps/api/core";
+import type { Editor } from "./editor";
+import { errorText, t } from "./i18n";
+import { icon } from "./icons";
+import type { Jobs } from "./jobs";
+import { lengthText } from "./length";
+import type { Player, Playing } from "./player";
+import type { Settings } from "./settings";
+
+const PAUSE_IN_TYPING = 300;
+const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+export class Maker {
+  private readonly preview = byId<HTMLButtonElement>("preview");
+  private readonly name = byId<HTMLInputElement>("name");
+  private readonly make = byId<HTMLButtonElement>("make");
+  private readonly destination = byId("destination");
+  private state: Playing = "stopped";
+  private asked = 0;
+  private timer = 0;
+
+  constructor(
+    private readonly editor: Pick<Editor, "empty" | "words" | "place" | "title" | "proposal">, private readonly settings: Settings,
+    private readonly player: Pick<Player, "play" | "stop">, private readonly jobs: Pick<Jobs, "add">, private readonly onPreview: () => void,
+  ) {
+    this.preview.addEventListener("click", () => {
+      if (this.state === "stopped") void this.play();
+      else player.stop();
+    });
+    this.make.addEventListener("click", () => {
+      player.stop();
+      jobs.add({ words: editor.words, voices: { ...settings.voices }, speed: settings.speed, ...this.place });
+      this.forgetName();
+    });
+    this.name.addEventListener("input", () => this.draw());
+    this.name.addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.isComposing) this.make.click(); });
+    this.name.placeholder = t("name");
+    this.show("stopped");
+  }
+
+  forgetName(): void {
+    this.name.value = "";
+    this.draw();
+  }
+
+  private get place() {
+    return { ...this.editor.place, name: this.name.value.trim() || null };
+  }
+
+  draw(): void {
+    const { empty } = this.editor;
+    this.make.disabled = empty;
+    this.preview.disabled = empty && this.state === "stopped";
+    clearTimeout(this.timer);
+    this.asked++;
+    if (empty) {
+      this.name.placeholder = t("name");
+      this.say("", "");
+    } else this.timer = window.setTimeout(() => void this.announce(), PAUSE_IN_TYPING);
+  }
+
+  replay(): void {
+    if (this.state !== "stopped") void this.play();
+  }
+
+  private async announce(): Promise<void> {
+    const asked = ++this.asked;
+    try {
+      const { seconds } = await this.editor.proposal();
+      if (asked !== this.asked) return;
+      const { name, folder } = await invoke<{ name: string; folder: string }>("destination", { place: this.place, text: this.editor.title });
+      if (asked !== this.asked) return;
+      if (!this.name.value.trim()) this.name.placeholder = name.replace(/\.mp3$/, "");
+      this.say(t("length", { length: lengthText(seconds / this.settings.speed) }), `${folder}\\${name}`);
+    } catch (error) {
+      if (asked === this.asked) this.say(errorText(error), "", true);
+    }
+  }
+
+  private async play(): Promise<void> {
+    this.onPreview();
+    try {
+      const { extract } = await this.editor.proposal();
+      const { voices, speed } = this.settings;
+      await this.player.play({ lines: extract.lines, voices: { ...voices }, speed }, (state) => this.show(state));
+    } catch (error) {
+      this.say(errorText(error), "", true);
+    }
+  }
+
+  private show(state: Playing): void {
+    this.state = state;
+    const stopped = state === "stopped";
+    this.preview.className = `btn ${state}`;
+    this.preview.replaceChildren(icon(stopped ? "play" : "stop", 14), t("preview"));
+    this.preview.title = t(stopped ? "previewHint" : "stopPreview");
+    this.preview.setAttribute("aria-pressed", String(!stopped));
+    this.preview.disabled = stopped && this.editor.empty;
+  }
+
+  private say(text: string, title: string, failed = false): void {
+    this.destination.textContent = text;
+    this.destination.title = title;
+    this.destination.classList.toggle("failed", failed);
+  }
+}

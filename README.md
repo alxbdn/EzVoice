@@ -20,7 +20,7 @@ Everything runs on your computer: no account, no subscription, no cloud, no tele
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/ezvoice-dark.png">
-  <img src=".github/readme/ezvoice-light.png" alt="EzVoice: a conversation with a text, the voices that can read it and the finished MP3 file, next to the choice of language, voices and speed" width="860">
+  <img src=".github/readme/ezvoice-light.png" alt="EzVoice: a text in a dashed frame with the buttons to hear it and to make its MP3, next to the choice of language, voices, speed and folder, and the latest MP3 files" width="560">
 </picture>
 
 </div>
@@ -29,15 +29,15 @@ Everything runs on your computer: no account, no subscription, no cloud, no tele
 
 ## Features
 
-- **Preview**: hear the start of your own text with each voice before you make the MP3
+- **Preview**: hear the start of your own text, 30 seconds at most, before you make the MP3
 - **Dictation**: speak in one of the 25 languages that it knows, and the words are written for you, with their punctuation
-- **Files**: `.txt`, `.md`, `.pdf` and DRM-free `.epub`. Drop them on the window, choose them, or write a text
+- **Files**: `.txt`, `.md`, `.pdf` and DRM-free `.epub`. Drop one on the window or choose it. Its text opens in the window, where you can change it. You can also write or paste a text
 - **Scanned PDFs**: the text recognition of Windows reads pages that are only pictures
 - **Clean reading of PDFs**: the text is read in the order of the columns, without headers, page numbers and footnotes
 - **Languages**: EzVoice finds the language of each part of the text, or you choose one
 - **Numbers, dates, times, prices, units and Roman numerals** are read as words, with the rules of each language
 - **Speed**: from 0.5× to 2×, at the same pitch
-- **Several files at once**: one click makes all the MP3 files, one after the other
+- **Name and folder**: EzVoice proposes a name that you can change. The MP3 goes next to its file, or in the folder that you choose
 - **Your files stay as they are**: EzVoice never replaces a file. A second MP3 gets a number after its name
 
 The interface is in English and French, with a light and a dark theme.

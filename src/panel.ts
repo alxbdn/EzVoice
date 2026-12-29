@@ -1,17 +1,17 @@
-import { el } from "./elements";
+import { open } from "@tauri-apps/plugin-dialog";
+import { el, iconButton } from "./elements";
 import { languageName, t } from "./i18n";
 import { icon } from "./icons";
-import { type Made, madeRow } from "./jobs";
 import { asLanguage, type Language, LANGUAGES, saveSettings, type Settings, VOICES, voiceName } from "./settings";
 
-export interface PanelEvents { voices: () => void; language: () => void; speed: () => void; sample: () => void }
+export interface PanelEvents { voices: () => void; language: () => void; speed: () => void; folder: () => void; sample: () => void }
 
-const LATEST = 2;
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 export class Panel {
   private readonly language = byId<HTMLSelectElement>("language");
   private readonly speed = byId<HTMLInputElement>("speed");
+  private readonly fold = byId<HTMLButtonElement>("fold");
   private readonly sample = new Audio();
   private installed: readonly Language[] = LANGUAGES;
 
@@ -32,6 +32,14 @@ export class Panel {
       on.speed();
     });
     this.drawSpeed();
+    this.fold.append(icon("sidebar"));
+    this.fold.addEventListener("click", () => {
+      settings.folded = !settings.folded;
+      saveSettings(settings);
+      this.drawFold();
+    });
+    this.drawFold();
+    this.drawFolder();
     this.show(LANGUAGES);
   }
 
@@ -46,7 +54,7 @@ export class Panel {
     this.drawVoices();
   }
 
-  pick(language: Language, voice: string): void {
+  private pick(language: Language, voice: string): void {
     this.stopSample();
     this.settings.voices[language] = voice;
     saveSettings(this.settings);
@@ -58,13 +66,6 @@ export class Panel {
     this.sample.pause();
   }
 
-  made(made: Made): void {
-    const files = byId("latest-files");
-    files.prepend(madeRow(made));
-    while (files.children.length > LATEST) files.lastElementChild!.remove();
-    byId("latest").hidden = false;
-  }
-
   private hear(voice: string): void {
     if (!this.sample.paused && this.sample.src.endsWith(`/${voice}.mp3`)) return this.stopSample();
     this.on.sample();
@@ -73,9 +74,37 @@ export class Panel {
     void this.sample.play();
   }
 
+  private drawFold(): void {
+    const { folded } = this.settings;
+    document.body.classList.toggle("folded", folded);
+    this.fold.title = t(folded ? "showSettings" : "hideSettings");
+    this.fold.setAttribute("aria-label", this.fold.title);
+    this.fold.setAttribute("aria-expanded", String(!folded));
+  }
+
   private drawSpeed(): void {
     this.speed.value = String(this.settings.speed);
     byId("speed-value").textContent = `${this.settings.speed.toLocaleString(undefined, { minimumFractionDigits: 2 })} ×`;
+  }
+
+  private async chooseFolder(): Promise<void> {
+    const chosen = await open({ directory: true, defaultPath: this.settings.folder ?? undefined });
+    if (typeof chosen === "string") this.setFolder(chosen);
+  }
+
+  private setFolder(folder: string | null): void {
+    this.settings.folder = folder;
+    saveSettings(this.settings);
+    this.drawFolder();
+    this.on.folder();
+  }
+
+  private drawFolder(): void {
+    const { folder } = this.settings;
+    const name = folder ? folder.split(/[\\/]/).filter(Boolean).pop() ?? folder : t("automatic");
+    const choose = el("button", "btn", { type: "button", title: folder ?? t("automaticFolder") }, icon("folder"), el("span", "", { textContent: name }));
+    choose.addEventListener("click", () => void this.chooseFolder());
+    byId("folder").replaceChildren(choose, ...(folder ? [iconButton("x", t("forgetFolder"), () => this.setFolder(null))] : []));
   }
 
   private drawVoices(): void {
