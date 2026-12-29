@@ -112,7 +112,7 @@ test("nothing in the window can reach the network or leave the app", async () =>
   assert.equal(await app.run(`(() => { const script = document.createElement("script"); script.textContent = "window.hacked = 1"; document.body.append(script); script.remove(); return typeof window.hacked; })()`), "undefined");
   await app.run(`void window.open("https://example.com")`);
   for (const url of ["https://example.com/?text=secret", "file:///C:/Windows/win.ini", "data:text/html,hello"]) {
-    await app.run(`void setTimeout(() => { location.href = ${JSON.stringify(url)}; })`);
+    await app.call((address) => void setTimeout(() => { location.href = address; }), url);
     await app.wait(700);
     assert.equal(await app.run(`location.origin`), "http://tauri.localhost", url);
   }

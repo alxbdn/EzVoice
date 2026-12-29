@@ -11,7 +11,7 @@ async function pageOf(at) {
   for (let tries = 0; tries < 150; tries++) {
     try {
       const pages = await (await fetch(`http://127.0.0.1:${at}/json`)).json();
-      const page = pages.find(({ type, url }) => type === "page" && url.startsWith("http://tauri.localhost"));
+      const page = pages.find(({ type, url }) => type === "page" && URL.parse(url)?.origin === "http://tauri.localhost");
       if (page) return page.webSocketDebuggerUrl;
     } catch {}
     await wait(200);
@@ -37,7 +37,11 @@ export async function openApp({ files = [], env = {} } = {}) {
   let last = 0;
   socket.onmessage = ({ data }) => {
     const { id, result, error, method, params } = JSON.parse(data);
-    if (id) answers.get(id)?.(error ? { error } : result);
+    const answer = answers.get(id);
+    if (typeof answer === "function") {
+      answers.delete(id);
+      answer(error ? { error } : result);
+    }
     if (method === "Runtime.exceptionThrown") problems.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text);
   };
   const send = (method, params = {}) => new Promise((done) => {
@@ -45,10 +49,17 @@ export async function openApp({ files = [], env = {} } = {}) {
     socket.send(JSON.stringify({ id: last, method, params }));
   });
   await send("Runtime.enable");
-  const run = async (expression) => {
-    const { result, exceptionDetails, error } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+  const valueOf = ({ result, exceptionDetails, error }) => {
     if (exceptionDetails || error) throw new Error(exceptionDetails?.exception?.description ?? JSON.stringify(exceptionDetails ?? error));
     return result.value;
+  };
+  const options = { awaitPromise: true, returnByValue: true, userGesture: true };
+  const run = async (expression) => valueOf(await send("Runtime.evaluate", { ...options, expression }));
+  const call = async (work, ...values) => {
+    const { result } = await send("Runtime.evaluate", { expression: "globalThis" });
+    return valueOf(await send("Runtime.callFunctionOn", {
+      ...options, functionDeclaration: String(work), objectId: result.objectId, arguments: values.map((value) => ({ value })),
+    }));
   };
   const until = async (expression, ms = 20_000) => {
     const start = Date.now();
@@ -59,13 +70,11 @@ export async function openApp({ files = [], env = {} } = {}) {
       await wait(50);
     }
   };
-  const invoke = async (command, args = {}) => JSON.parse(await run(
-    `window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})
-      .then((ok) => JSON.stringify({ ok: ok ?? null }), (error) => JSON.stringify({ error: String(error?.message ?? error) }))`,
-  ));
+  const invoke = (command, args = {}) => call((name, values) => window.__TAURI_INTERNALS__.invoke(name, values)
+    .then((ok) => ({ ok: ok ?? null }), (error) => ({ error: String(error?.message ?? error) })), command, args);
   await until(`document.querySelectorAll("#language option").length > 0`);
   return {
-    child, folder, invoke, problems, run, send, until, wait,
+    call, child, folder, invoke, problems, run, send, until, wait,
     file(name, content) {
       const path = join(folder, name);
       writeFileSync(path, content);
@@ -75,8 +84,8 @@ export async function openApp({ files = [], env = {} } = {}) {
       await run(`document.getElementById("text").select()`);
       await send("Input.insertText", { text });
     },
-    click: (id) => run(`document.getElementById(${JSON.stringify(id)}).click()`),
-    text: (id) => run(`document.getElementById(${JSON.stringify(id)}).textContent`),
+    click: (id) => call((name) => document.getElementById(name).click(), id),
+    text: (id) => call((name) => document.getElementById(name).textContent, id),
     drop: (paths) => invoke("plugin:event|emit_to", {
       target: { kind: "Webview", label: "main" }, event: "tauri://drag-drop", payload: { paths, position: { x: 10, y: 10 } },
     }),

@@ -19,7 +19,10 @@ before(async () => {
   app = await openApp({ env: { EZVOICE_MICROPHONE: microphone } });
   made = join(app.folder, "made");
   mkdirSync(made);
-  await app.run(`localStorage.setItem("ezvoice.settings", ${JSON.stringify(JSON.stringify({ folder: made }))}); void setTimeout(() => location.reload())`);
+  await app.call((folder) => {
+    localStorage.setItem("ezvoice.settings", JSON.stringify({ folder }));
+    setTimeout(() => location.reload());
+  }, made);
   await app.wait(1000);
   await app.until(`document.getElementById("folder").textContent === "made" && !document.getElementById("dictate").hidden`);
 });
@@ -43,7 +46,7 @@ async function make(name, text, ms = 60_000) {
   return readFileSync(join(made, `${name}.mp3`));
 }
 
-const sound = (language, text) => app.run(`new Promise((done, failed) => {
+const sound = (language, text) => app.call((of, words) => new Promise((done, failed) => {
   const internals = window.__TAURI_INTERNALS__;
   const parts = [];
   let wanted = Infinity;
@@ -53,9 +56,9 @@ const sound = (language, text) => app.run(`new Promise((done, failed) => {
     parts[index] = new Float32Array(message instanceof ArrayBuffer ? message : new Uint8Array(message).buffer);
     finish();
   });
-  internals.invoke("preview", { preview: { lines: [{ text: ${JSON.stringify(text)}, language: "${language}" }], voices: {}, speed: 1 }, sound: "__CHANNEL__:" + id })
+  internals.invoke("preview", { preview: { lines: [{ text: words, language: of }], voices: {}, speed: 1 }, sound: "__CHANNEL__:" + id })
     .then((count) => { wanted = count; finish(); }, failed);
-})`);
+}), language, text);
 
 test("a text is heard, then made with its name in the chosen folder", async () => {
   await app.type(SENTENCES.en);
