@@ -41,6 +41,12 @@ flowchart LR
 - `stretch.rs` changes the speed and keeps the pitch. `mp3.rs` encodes the sound while it is made, into a `.mp3.part` file that gets its real name at the end. A stopped job leaves no file.
 - `ocr.rs` calls the text recognition of Windows.
 
+## Tests of the running app (`e2e/`)
+
+- `app.mjs` starts the real app with an empty profile and drives its window through the debugging port of the webview. A development build takes that port from `EZVOICE_BROWSER_ARGUMENTS`; a release build ignores it.
+- `window.test.mjs` opens files, breaks files, and tries to leave the app. It needs no voices, so CI runs it.
+- `speech.test.mjs` needs the voices. It hears, makes and dictates at the same time, tries strange texts, and checks that the memory stays bounded.
+
 ## Speech engine (`src-tauri/voice/`)
 
 - `narrator.rs` reads the lines one by one, with a pause between them. It keeps two languages in memory at most.

@@ -30,11 +30,15 @@ The tests do not need the voices.
    ```powershell
    npm run build          # type-check and build
    npm test               # frontend tests
+   npm run e2e:build      # the app with its own page
+   npm run e2e            # end-to-end and attack tests
    cd src-tauri           # then the same three commands in src-tauri/voice
    cargo fmt --check
    cargo clippy --all-targets -- -D warnings
    cargo test
    ```
+
+   With the voices on your computer, also run `npm run e2e:speech`. It makes MP3 files, dictates and measures the memory in about one minute. CI cannot run it, because the voices are too large.
 
 5. Sign off every commit (`git commit -s`), see [Developer Certificate of Origin](#developer-certificate-of-origin).
 6. Open the pull request with a short description of what changes for the user, screenshots for anything visible, and the sentence before and after for a change in how a text is read.

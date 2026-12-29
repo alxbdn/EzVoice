@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run",
+    "test": "vitest run src",
+    "e2e:build": "tauri build --debug --no-bundle",
+    "e2e": "node --test --test-concurrency=1 e2e/window.test.mjs",
+    "e2e:speech": "node --test --test-concurrency=1 e2e/speech.test.mjs",
     "voices": "node scripts/voices.mjs",
     "tauri": "tauri"
   },

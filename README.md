@@ -62,7 +62,7 @@ The names are not the names of the people who recorded the voices. Do not use th
 
 - No account, no analytics, no telemetry, and no network connection: see the [privacy policy](.github/PRIVACY.md)
 - The speech models run on your processor. No text and no sound is sent anywhere
-- The window cannot reach the network, and it can only ask for `.txt`, `.md`, `.pdf` and `.epub` files
+- The window cannot reach the network, and it cannot open another page. It can only ask for `.txt`, `.md`, `.pdf` and `.epub` files, up to 20 MB for a text and 500 MB for a book
 
 Every push, every pull request and every week, GitHub Actions checks the code:
 
@@ -70,6 +70,7 @@ Every push, every pull request and every week, GitHub Actions checks the code:
 |-------|------|
 | Known vulnerabilities in dependencies (SCA) | `npm audit`, `cargo deny` (RustSec advisories, licenses, sources) |
 | Static analysis (SAST) | CodeQL `security-extended` on TypeScript, Rust and the workflows |
+| Attacks on the running app (DAST) | `npm run e2e`: broken and huge files, refused commands, attempts to reach the network |
 | Supply chain | Dependabot updates, third-party actions pinned to a commit |
 
 To report a vulnerability privately, see [SECURITY.md](.github/SECURITY.md).
