@@ -9,12 +9,12 @@
 Write, dictate, paste or drop a text, hear it, then make the MP3. Fourteen voices in seven languages.<br>
 Everything runs on your computer: no account, no subscription, no cloud, no telemetry.
 
-[![Platform](https://img.shields.io/badge/platform-Windows-informational?style=flat-square)](#build-from-source)
+[![Platform](https://img.shields.io/badge/platform-Windows-informational?style=flat-square)](#download)
 [![License: MIT](https://img.shields.io/github/license/alxbdn/EzVoice?style=flat-square)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/alxbdn/EzVoice/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/alxbdn/EzVoice/actions/workflows/ci.yml)
 [![Security](https://img.shields.io/github/actions/workflow/status/alxbdn/EzVoice/security.yml?branch=main&style=flat-square&label=security%20scans)](https://github.com/alxbdn/EzVoice/actions/workflows/security.yml)
 
-[Features](#features) · [Voices](#voices) · [Security](#security-and-privacy) · [Build](#build-from-source) · [Architecture](architecture.md) · [Contributing](.github/CONTRIBUTING.md)
+[Download](#download) · [Features](#features) · [Voices](#voices) · [Security](#security-and-privacy) · [Build](#build-from-source) · [Architecture](architecture.md) · [Contributing](.github/CONTRIBUTING.md)
 
 <br>
 
@@ -24,6 +24,14 @@ Everything runs on your computer: no account, no subscription, no cloud, no tele
 </picture>
 
 </div>
+
+---
+
+## Download
+
+Get the installer from the [latest release](https://github.com/alxbdn/EzVoice/releases/latest). It is about 1.4 GB, because the voices are inside. The app then takes about 1.7 GB, and works without the internet.
+
+You need Windows 10 or 11 (64-bit) and a processor with AVX2, which most computers made since 2015 have. The installer is not signed, so Windows can show a warning: choose **More info**, then **Run anyway**.
 
 ---
 
@@ -80,7 +88,7 @@ To report a vulnerability privately, see [SECURITY.md](.github/SECURITY.md).
 
 ## Build from source
 
-There is no download yet: you build the app yourself. EzVoice is built with Rust, TypeScript and [Tauri 2](https://tauri.app). You need Windows 10 or 11 (64-bit), a processor with AVX2, Rust (stable), Node.js 22 or later, and the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
+EzVoice is built with Rust, TypeScript and [Tauri 2](https://tauri.app). You need Windows 10 or 11 (64-bit), a processor with AVX2, Rust (stable), Node.js 22 or later, and the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
 
 ```powershell
 npm install
