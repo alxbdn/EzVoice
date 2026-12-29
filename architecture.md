@@ -43,7 +43,7 @@ flowchart LR
 
 ## Tests of the running app (`e2e/`)
 
-- `app.mjs` starts the real app with an empty profile and drives its window through the debugging port of the webview.
+- `app.mjs` starts the real app with an empty profile and drives its window through the debugging port of the webview. A development build takes that port from `EZVOICE_BROWSER_ARGUMENTS`; a release build ignores it.
 - `window.test.mjs` opens files, breaks files, and tries to leave the app. It needs no voices, so CI runs it.
 - `speech.test.mjs` needs the voices. It hears, makes and dictates at the same time, tries strange texts, and checks that the memory stays bounded.
 

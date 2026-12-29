@@ -28,7 +28,7 @@ export async function openApp({ files = [], env = {} } = {}) {
     stdio: "ignore",
     env: {
       ...process.env, ...env, WEBVIEW2_USER_DATA_FOLDER: join(folder, "webview"),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${at} --mute-audio --lang=en-US`,
+      EZVOICE_BROWSER_ARGUMENTS: `--autoplay-policy=no-user-gesture-required --remote-debugging-port=${at} --mute-audio --lang=en-US`,
     },
   });
   const debugged = await pageOf(at).catch((error) => {

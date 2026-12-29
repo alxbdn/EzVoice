@@ -101,17 +101,3 @@ jobs:
       - name: End-to-end and attack tests
         run: npm run e2e
         timeout-minutes: 5
-
-      - name: Diagnose
-        if: failure()
-        shell: pwsh
-        run: |
-          $env:WEBVIEW2_USER_DATA_FOLDER = "$env:RUNNER_TEMP\wv"
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9555"
-          $app = Start-Process src-tauri/target/debug/ezvoice.exe -PassThru
-          Start-Sleep 15
-          "exited $($app.HasExited) $($app.ExitCode) title $((Get-Process -Id $app.Id -ErrorAction SilentlyContinue).MainWindowTitle)"
-          Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | ForEach-Object { $_.CommandLine.Substring(0, [Math]::Min(700, $_.CommandLine.Length)) }
-          try { (Invoke-WebRequest http://127.0.0.1:9555/json).Content } catch { "$_" }
-          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2 } -MaxEvents 5 -ErrorAction SilentlyContinue | Format-List Message
-          Stop-Process -Id $app.Id -ErrorAction SilentlyContinue

@@ -337,6 +337,16 @@ fn border<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("border").on_navigation(|_, url| stays_inside(url)).build()
 }
 
+#[cfg(debug_assertions)]
+fn browser_arguments() -> Option<String> {
+    std::env::var("EZVOICE_BROWSER_ARGUMENTS").ok()
+}
+
+#[cfg(not(debug_assertions))]
+fn browser_arguments() -> Option<String> {
+    None
+}
+
 fn text_scale() -> f64 {
     windows::UI::ViewManagement::UISettings::new().and_then(|settings| settings.TextScaleFactor()).unwrap_or(1.0)
 }
@@ -346,6 +356,7 @@ fn main() {
     for window in &mut context.config_mut().app.windows {
         window.width *= text_scale();
         window.height *= text_scale();
+        window.additional_browser_args = browser_arguments();
     }
     xn::set_num_threads(threads());
     tauri::Builder::default()
