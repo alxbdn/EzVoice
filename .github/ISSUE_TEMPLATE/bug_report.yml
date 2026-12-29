@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in EzVoice does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. For a word that is read wrongly, copy the sentence.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Drop a PDF…
+        2. Listen at 0:12…
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language of the text
+      options: [French, English, Spanish, German, Italian, Portuguese, Dutch, Several]
+  - type: input
+    id: version
+    attributes:
+      label: EzVoice version or commit
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows version and processor
+      placeholder: Windows 11 24H2, Intel Core i5-12400
+  - type: textarea
+    id: files
+    attributes:
+      label: Sample file or MP3
+      description: A file that shows the problem helps a lot. Do not attach anything confidential.

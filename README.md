@@ -1,0 +1,106 @@
+<div align="center">
+
+<img src="src-tauri/icons/128x128@2x.png" width="96" alt="EzVoice logo">
+
+# EzVoice
+
+**Turn a text, a PDF or a book into an MP3, on Windows.**
+
+Drop a file, get an MP3 next to it. Fourteen voices in seven languages.<br>
+Everything runs on your computer: no account, no subscription, no cloud, no telemetry.
+
+[![Platform](https://img.shields.io/badge/platform-Windows-informational?style=flat-square)](#build-from-source)
+[![License: MIT](https://img.shields.io/github/license/alxbdn/EzVoice?style=flat-square)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/alxbdn/EzVoice/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/alxbdn/EzVoice/actions/workflows/ci.yml)
+[![Security](https://img.shields.io/github/actions/workflow/status/alxbdn/EzVoice/security.yml?branch=main&style=flat-square&label=security%20scans)](https://github.com/alxbdn/EzVoice/actions/workflows/security.yml)
+
+[Features](#features) · [Voices](#voices) · [Security](#security-and-privacy) · [Build](#build-from-source) · [Architecture](architecture.md) · [Contributing](.github/CONTRIBUTING.md)
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/ezvoice-dark.png">
+  <img src=".github/readme/ezvoice-light.png" alt="EzVoice: a drop area for files, the list of finished MP3 files, and the choice of language, voices and speed" width="860">
+</picture>
+
+</div>
+
+---
+
+## Features
+
+- **Files**: `.txt`, `.md`, `.pdf` and DRM-free `.epub`. Drop them on the window, choose them, or paste a text
+- **Scanned PDFs**: the text recognition of Windows reads pages that are only pictures
+- **Clean reading of PDFs**: the text is read in the order of the columns, without headers, page numbers and footnotes
+- **Languages**: EzVoice finds the language of each part of the text, or you choose one
+- **Numbers, dates, times, prices, units and Roman numerals** are read as words, with the rules of each language
+- **Speed**: from 0.5× to 2×, at the same pitch
+- **Several files at once**: they wait in a list, and you can listen to each MP3 or open its folder
+- **Your files stay as they are**: EzVoice never replaces a file. A second MP3 gets a number after its name
+
+The interface is in English and French, with a light and a dark theme.
+
+## Voices
+
+| Language | Woman | Man |
+|----------|-------|-----|
+| French | Amélie | Alex |
+| English | Ashley | Brad |
+| Spanish | Carmen | Pablo |
+| German | Heidi | Hans |
+| Italian | Bianca | Mario |
+| Portuguese | Maria | João |
+| Dutch | Anneke | Kees |
+
+The names are not the names of the people who recorded the voices. Do not use the voices to imitate a person or to mislead people.
+
+---
+
+## Security and privacy
+
+- No account, no analytics, no telemetry, and no network connection: see the [privacy policy](.github/PRIVACY.md)
+- The speech models run on your processor. No text is sent anywhere
+- The window cannot reach the network, and it can only ask for `.txt`, `.md`, `.pdf` and `.epub` files
+
+Every push, every pull request and every week, GitHub Actions checks the code:
+
+| Check | Tool |
+|-------|------|
+| Known vulnerabilities in dependencies (SCA) | `npm audit`, `cargo deny` (RustSec advisories, licenses, sources) |
+| Static analysis (SAST) | CodeQL `security-extended` on TypeScript, Rust and the workflows |
+| Supply chain | Dependabot updates, third-party actions pinned to a commit |
+
+To report a vulnerability privately, see [SECURITY.md](.github/SECURITY.md).
+
+---
+
+## Build from source
+
+There is no download yet: you build the app yourself. EzVoice is built with Rust, TypeScript and [Tauri 2](https://tauri.app). You need Windows 10 or 11 (64-bit), a processor with AVX2, Rust (stable), Node.js 22 or later, and the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
+
+```powershell
+npm install
+npm run voices         # download the speech models, once
+npm run tauri dev      # run in development
+npm run tauri build    # build the release app
+```
+
+`npm run voices` downloads about 1.5 GB from Hugging Face, checks each file, and makes the models smaller. The app then needs about 950 MB. To leave out a language, delete its folder in `src-tauri/voices/` before you build.
+
+The interface lives in `src/`, the app in `src-tauri/`, and the speech engine in `src-tauri/voice/`. Before you open a pull request, run the checks that CI runs: [CONTRIBUTING.md](.github/CONTRIBUTING.md) lists them.
+
+Bug reports and ideas are welcome in the [issues](https://github.com/alxbdn/EzVoice/issues). See [architecture.md](architecture.md) for how the code is organized, [GLOSSARY.md](GLOSSARY.md) for the words it uses, [docs/adr](docs/adr) for why things are the way they are, and the [code of conduct](.github/CODE_OF_CONDUCT.md).
+
+---
+
+## Support
+
+EzVoice is free. If it saves you time, you can [buy me a coffee](https://www.buymeacoffee.com/alxbdn).
+
+## Credits and license
+
+The speech models are [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) by Kyutai, under CC BY 4.0. The voices come from the Unmute Voice Donation Project, the CML-TTS Dataset and Kyutai: [NOTICE.txt](src-tauri/voices/NOTICE.txt) lists the source of each one. The MP3 files are made with [LAME](https://lame.sourceforge.io/) (LGPL).
+
+The PDF and EPUB reading comes from [EzReader](https://github.com/alxbdn/EzReader), a PDF reader and editor that started as a fork of [PDF Rider](https://github.com/pleymor/pdf-rider) by pleymor. PDF rendering uses [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla.
+
+EzVoice is released under the [MIT license](LICENSE).

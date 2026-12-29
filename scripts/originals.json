@@ -1,0 +1,76 @@
+{
+  "repository": "kyutai/pocket-tts-without-voice-cloning",
+  "revision": "0fc18535ef60b43603130f82832a2b6dbbe6b04b",
+  "files": [
+    {
+      "name": "en/model.safetensors",
+      "path": "languages/english/model.safetensors",
+      "sha256": "4c56cbd171c63e8a26ea61f5d48b8a0cd8f3c51f4652c0ab9a19bfcced8c931d"
+    },
+    {
+      "name": "en/tokenizer.json",
+      "path": "languages/english/tokenizer.json",
+      "sha256": "f498428e1eafee50492f7be13dc9bfafcfc12e508cd0eb1b01c92ecd5d8c6687"
+    },
+    {
+      "name": "fr/model.safetensors",
+      "path": "languages/french/model.safetensors",
+      "sha256": "56366cfed6c25bfcd3bf4c61e66e06efaf52e78a5d06e1dcade1c588495bc699"
+    },
+    {
+      "name": "fr/tokenizer.json",
+      "path": "languages/french/tokenizer.json",
+      "sha256": "6211acffe9cb95172f71f0051f18e26ea305b2b32ea00b331ee976551c70887f"
+    },
+    {
+      "name": "es/model.safetensors",
+      "path": "languages/spanish/model.safetensors",
+      "sha256": "c4988ff376692f2ab1e85b17350755b08f16e49c0b5f0de8b271efa9abd71de7"
+    },
+    {
+      "name": "es/tokenizer.json",
+      "path": "languages/spanish/tokenizer.json",
+      "sha256": "9ade09bbdc64ab2b59952b90773fa0890b780ece4fd5aef0d36a00c6ad5f0531"
+    },
+    {
+      "name": "de/model.safetensors",
+      "path": "languages/german/model.safetensors",
+      "sha256": "9fe42605604832349e3f495177bde56b77ae8fee73b2ed4b63236092ccde7621"
+    },
+    {
+      "name": "de/tokenizer.json",
+      "path": "languages/german/tokenizer.json",
+      "sha256": "2d77849811e3d1b6ae80e5b11b203f57e1847901104d8a0573b34f46f8dddb53"
+    },
+    {
+      "name": "it/model.safetensors",
+      "path": "languages/italian/model.safetensors",
+      "sha256": "16365c43eaabee9b222cd414d6a48f0976b4800a21fe5d55253f645eff7eeb1f"
+    },
+    {
+      "name": "it/tokenizer.json",
+      "path": "languages/italian/tokenizer.json",
+      "sha256": "4bc1c0d4d54f9480183e94c94cfabf74fd89b0912537d4ef607d1982c4a381ec"
+    },
+    {
+      "name": "pt/model.safetensors",
+      "path": "languages/portuguese/model.safetensors",
+      "sha256": "28e20f32515ba8bd0eaec69671f11f8921414fcdc375aa072fa09f46cc1057c5"
+    },
+    {
+      "name": "pt/tokenizer.json",
+      "path": "languages/portuguese/tokenizer.json",
+      "sha256": "b33e269f7f042a763080d71ba087d74d2f6759674b238a723c028e436b1a25ab"
+    },
+    {
+      "name": "nl/model.safetensors",
+      "path": "languages/dutch/model.safetensors",
+      "sha256": "59b5c3249ab05e8b5fcb0a296e9b0cb0c0a20da5e1fd28c04bb90b2175612aeb"
+    },
+    {
+      "name": "nl/tokenizer.json",
+      "path": "languages/dutch/tokenizer.json",
+      "sha256": "e6f610b98c427641b4ab0e1024dca7843e3d6b620871a14b204932e42c5a1736"
+    }
+  ]
+}

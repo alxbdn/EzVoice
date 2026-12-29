@@ -1,0 +1,37 @@
+# EzVoice privacy policy
+
+*Effective 29 December 2026*
+
+EzVoice turns texts into MP3 files entirely on your computer. This policy explains what that means for your data.
+
+## In short
+
+EzVoice does not collect, send, sell or share any personal data. It has no account, no analytics, no telemetry and no ads. Your texts never leave your computer unless you send them somewhere yourself.
+
+## Your files
+
+EzVoice reads the files you give it and makes MP3 files. The MP3 goes next to the file, or in the `EzVoice` folder of your Music folder when you type or paste a text. In that case, the name of the MP3 is made of the first words of the text. While an MP3 is being made, it has the ending `.mp3.part`.
+
+## What EzVoice stores on your computer
+
+EzVoice saves your settings on your computer only: the language, the voice of each language, and the speed. It does not keep your texts or a list of your files.
+
+## Network access
+
+EzVoice makes no network connection. The speech models are part of the app and run on your processor.
+
+## Windows features
+
+Text recognition (OCR) uses the engine built into Windows and runs on your computer. EzVoice displays its window with Microsoft Edge WebView2, a Windows component. These features are covered by Microsoft's own privacy statement, and EzVoice sends them no data of its own.
+
+## Children
+
+EzVoice collects no data from anyone, including children.
+
+## Changes
+
+If this policy changes, the new version will be published at this address with a new effective date.
+
+## Contact
+
+Questions about this policy: open an issue at https://github.com/alxbdn/EzVoice/issues

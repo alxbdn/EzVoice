@@ -1,0 +1,35 @@
+# Security policy
+
+## Supported versions
+
+Security fixes go into the `main` branch. Please update to it before you report a problem.
+
+## Reporting a vulnerability
+
+Please do not open a public issue for a security problem.
+
+Report it privately through GitHub instead: **[Report a vulnerability](https://github.com/alxbdn/EzVoice/security/advisories/new)** (Security tab, then *Report a vulnerability*). Only the maintainer sees it.
+
+Include what you can:
+
+- the EzVoice version or commit, and your version of Windows;
+- the steps or the file that triggers the problem (a malformed PDF or EPUB is very welcome);
+- what an attacker could do with it.
+
+Details stay private until the fix is out. The advisory credits you unless you prefer otherwise.
+
+## How EzVoice is checked
+
+Every push, every pull request and every week, GitHub Actions runs:
+
+- **SCA**: `npm audit` for the JavaScript dependencies and `cargo deny` (RustSec advisories, licenses, sources) for the Rust ones;
+- **SAST**: CodeQL `security-extended` on the TypeScript, the Rust and the workflows.
+
+Dependabot proposes dependency updates every week, and third-party actions are pinned to a commit.
+
+## Design
+
+- EzVoice has no server, no account and no telemetry. The content security policy of the window blocks every network address.
+- The window can only ask for files that end in `.txt`, `.md`, `.pdf` or `.epub`. The back end does not check where these files are.
+- EzVoice writes new MP3 files only, and never replaces one. It opens only the MP3 files that it made since it started.
+- `npm run voices` downloads the models at a fixed revision and refuses a file with the wrong SHA-256.

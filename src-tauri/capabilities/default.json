@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "EzVoice window",
+  "windows": ["main"],
+  "permissions": ["core:default", "dialog:allow-open"]
+}

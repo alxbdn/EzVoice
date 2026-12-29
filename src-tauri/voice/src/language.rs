@@ -1,0 +1,59 @@
+use ptts::preprocess::Lang;
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Language {
+    #[serde(rename = "en")]
+    English,
+    #[serde(rename = "fr")]
+    French,
+    #[serde(rename = "es")]
+    Spanish,
+    #[serde(rename = "de")]
+    German,
+    #[serde(rename = "it")]
+    Italian,
+    #[serde(rename = "pt")]
+    Portuguese,
+    #[serde(rename = "nl")]
+    Dutch,
+}
+
+impl Language {
+    pub const ALL: [Self; 7] =
+        [Self::English, Self::French, Self::Spanish, Self::German, Self::Italian, Self::Portuguese, Self::Dutch];
+
+    pub fn code(self) -> &'static str {
+        self.pick(["en", "fr", "es", "de", "it", "pt", "nl"])
+    }
+
+    pub fn from_code(code: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|language| language.code() == code)
+    }
+
+    pub fn pick<T: Copy>(self, choices: [T; 7]) -> T {
+        choices[self as usize]
+    }
+
+    pub fn voices(self) -> &'static [&'static str] {
+        match self {
+            Self::English => &["ashley", "brad"],
+            Self::French => &["amelie", "alex"],
+            Self::Spanish => &["carmen", "pablo"],
+            Self::German => &["heidi", "hans"],
+            Self::Italian => &["bianca", "mario"],
+            Self::Portuguese => &["maria", "joao"],
+            Self::Dutch => &["anneke", "kees"],
+        }
+    }
+
+    pub fn rules(self) -> Lang {
+        self.pick([Lang::En, Lang::Fr, Lang::Es, Lang::De, Lang::It, Lang::Pt, Lang::Nl])
+    }
+
+    pub fn accented_letters(self) -> &'static str {
+        self.pick(["àâäçèéêëîïñôöùûüáíóú", "àâäçèéêëîïôöùûüœæÿ", "áéíñóúü", "äöüß", "àèéìíòùú", "àáâãçéêíóôõú", "éêë"])
+    }
+}
+
+pub const MODEL_CONFIG: &str = include_str!("../models/full.json");
