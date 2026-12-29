@@ -25,16 +25,17 @@ flowchart LR
 ## Interface (`src/`)
 
 - Plain TypeScript (strict mode), no framework, bundled by Vite.
-- `main.ts` joins the three parts of the window: the conversation, the field to write in, and the panel. `panel.ts` (`Panel`) holds the language, the voices, the speed and the two latest MP3 files. Its settings apply to every message. `chat.ts` (`Chat`) holds the messages. Each message reads its source, shows the voices of each language it finds, plays a preview and starts the MP3.
-- `dictation.ts` (`Dictation`) starts and stops the microphone, and gives the words to the field. Each dictation has a number, so words that come late from a forgotten dictation are ignored.
-- `player.ts` (`Player`) plays one preview at a time, while the back end still makes the sound. `jobs.ts` (`Jobs`) runs the jobs one after the other and shows their progress. `settings.ts` keeps the language, the voices and the speed in `localStorage`. `i18n.ts` holds every string in English and French.
+- `main.ts` joins the parts of the window. `editor.ts` (`Editor`) holds the one source: the text typed, dictated or read from a file, and the proposal of the back end for it. `maker.ts` (`Maker`) plays the preview, starts the MP3 and says where it goes. `panel.ts` (`Panel`) is the sidebar with the language, the voices, the speed and the folder.
+- `dictation.ts` (`Dictation`) starts and stops the microphone, and gives the words to the editor. Each dictation has a number, so words that come late from a forgotten dictation are ignored.
+- `player.ts` (`Player`) plays one preview at a time, while the back end still makes the sound. `jobs.ts` (`Jobs`) runs the jobs one after the other, and shows their progress and the two latest MP3 files. `settings.ts` keeps the choices of the sidebar in `localStorage`. `i18n.ts` holds every string in English and French.
 - `book-text.ts` returns the text of a PDF or an EPUB. `epub/` opens the book and follows the order of its chapters.
 - `pdf/` comes from EzReader. `reading-order.ts` puts the text of a page in the order of reading, without headers, page numbers and footnotes. `garbled-text.ts` finds a page whose text is noise: that page, and a scanned page, go through the text recognition of Windows (`live-text.ts`).
 
 ## Back end (`src-tauri/src/`)
 
-- `main.rs` holds the Tauri commands. `propose` finds the languages of a text and returns an extract of each. `preview` sends the sound of an extract to the window, as raw samples. A new preview stops the one before it. A preview can play while a job runs, because both share the loaded models.
-- `make_mp3` runs a job. The MP3 goes next to the source, or in `Music\EzVoice` for a text that is not in a file.
+- `main.rs` holds the Tauri commands. `propose` returns the extract of a text and its likely length. It reads only the start of the text to find the languages, so a whole book gets its answer at once. `preview` sends the sound of an extract to the window, as raw samples. A new preview stops the one before it. A preview can play while a job runs, because both share the loaded models.
+- The window grows with the text size chosen in Windows, because the webview draws everything larger by the same factor.
+- `make_mp3` runs a job. The MP3 goes in the chosen folder. Without one, it goes next to the source, or in `Music\EzVoice` for a text that is not in a file. `destination` gives that place before the job starts.
 - `microphone.rs` reads the default microphone through WASAPI. Windows converts the sound to 16 kHz. In a development build, `EZVOICE_MICROPHONE` names a file of raw 16 kHz float samples to hear in place of the microphone.
 - `dictation.rs` cuts the sound into pieces while a second thread writes them down. The model is loaded for the first dictation, and leaves the memory after five minutes without one.
 - `stretch.rs` changes the speed and keeps the pitch. `mp3.rs` encodes the sound while it is made, into a `.mp3.part` file that gets its real name at the end. A stopped job leaves no file.

@@ -83,6 +83,37 @@ impl Drop for Encoder {
     }
 }
 
+const LONGEST_CHOSEN_NAME: usize = 120;
+const DEVICES: [&str; 6] = ["CON", "PRN", "AUX", "NUL", "COM", "LPT"];
+
+fn is_device(name: &str) -> bool {
+    let stem = name.split('.').next().unwrap_or(name).trim_end().to_uppercase();
+    DEVICES.contains(&stem.trim_end_matches(|c: char| c.is_ascii_digit() || "¹²³".contains(c)))
+}
+
+fn allowed(name: String) -> String {
+    if is_device(&name) {
+        return format!("_{name}");
+    }
+    name
+}
+
+pub fn chosen_name(wanted: &str) -> Option<String> {
+    let wanted = wanted.trim();
+    let end = wanted.len().saturating_sub(4);
+    let stem = if wanted.is_char_boundary(end) && wanted[end..].eq_ignore_ascii_case(".mp3") {
+        &wanted[..end]
+    } else {
+        wanted
+    };
+    let clean: String =
+        stem.chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { ' ' } else { c }).collect();
+    let short: String =
+        clean.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(LONGEST_CHOSEN_NAME).collect();
+    let name = short.trim_end_matches(['.', ' ']);
+    name.contains(char::is_alphanumeric).then(|| allowed(name.to_string()))
+}
+
 pub fn name_from(text: &str) -> String {
     let words = text
         .split_whitespace()
@@ -93,7 +124,7 @@ pub fn name_from(text: &str) -> String {
     if short.is_empty() {
         "EzVoice".into()
     } else {
-        short
+        allowed(short)
     }
 }
 
@@ -113,6 +144,22 @@ mod tests {
     fn names_the_file_after_the_first_words() {
         assert_eq!(name_from("# Salut, ça va ? L'ami <de> C:\\x et"), "Salut ça va L'ami de Cx");
         assert_eq!(name_from("..."), "EzVoice");
+    }
+
+    #[test]
+    fn a_chosen_name_stays_a_plain_file_name() {
+        let chosen = |name| chosen_name(name).unwrap();
+        assert_eq!(chosen(" Chapitre 1 : le départ.mp3 "), "Chapitre 1 le départ");
+        assert_eq!(chosen("..\\..\\Windows/a?*"), ".. .. Windows a");
+        assert_eq!(chosen("a.b..."), "a.b");
+        assert_eq!(chosen("été"), "été");
+        for device in ["nul", "CON.txt", "com1", "LPT¹"] {
+            assert!(chosen(device).starts_with('_'), "{device}");
+        }
+        assert_eq!(chosen("Console"), "Console");
+        assert_eq!(chosen(&"é".repeat(500)).chars().count(), LONGEST_CHOSEN_NAME);
+        assert_eq!((chosen_name("  "), chosen_name("..."), chosen_name(".mp3")), (None, None, None));
+        assert_eq!(name_from("NUL"), "_NUL");
     }
 
     #[test]

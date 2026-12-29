@@ -1,25 +1,47 @@
 // @vitest-environment happy-dom
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { readSettings } from "../settings";
+import { byId, openWindow } from "./window";
 
-vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), Channel: class {} }));
-document.body.innerHTML = `<select id="language"></select><div id="voices"></div><input id="speed" type="range" min="0.5" max="2" step="0.05" />
-  <output id="speed-value"></output><div id="latest" hidden><ul id="latest-files"></ul></div>`;
+const chosen = vi.hoisted(() => vi.fn());
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: chosen }));
 const { Panel } = await import("../panel");
+const events = () => ({ voices: vi.fn(), language: vi.fn(), speed: vi.fn(), folder: vi.fn(), sample: vi.fn() });
 
-test("the panel shows the two latest MP3 files, the newest first", () => {
-  const panel = new Panel(readSettings(null), { voices: vi.fn(), language: vi.fn(), speed: vi.fn(), sample: vi.fn() });
-  for (const name of ["a.mp3", "b.mp3", "c.mp3"]) panel.made({ path: `C:/${name}`, name, seconds: 2 });
-  const rows = [...document.querySelectorAll("#latest-files li")];
-  expect(rows.map((row) => row.textContent!.split(" ")[0])).toEqual(["c.mp3", "b.mp3"]);
-  expect(document.getElementById("latest")!.hidden).toBe(false);
-});
+beforeEach(openWindow);
 
 test("a language that is not installed goes back to automatic", () => {
   const settings = readSettings('{"language":"nl"}');
-  const panel = new Panel(settings, { voices: vi.fn(), language: vi.fn(), speed: vi.fn(), sample: vi.fn() });
+  const panel = new Panel(settings, events());
   expect(document.querySelectorAll("#voices .speaker")).toHaveLength(1);
   panel.show(["fr", "en"]);
   expect(settings.language).toBeNull();
   expect(document.querySelectorAll("#voices .speaker")).toHaveLength(2);
+});
+
+test("the chosen folder stays until the person goes back to automatic", async () => {
+  const settings = readSettings(null);
+  const on = events();
+  new Panel(settings, on);
+  chosen.mockResolvedValueOnce(null).mockResolvedValueOnce("D:\\My sounds");
+  byId("folder").querySelector("button")!.click();
+  await vi.waitFor(() => expect(chosen).toHaveBeenCalledOnce());
+  expect(settings.folder).toBeNull();
+  byId("folder").querySelector("button")!.click();
+  await vi.waitFor(() => expect(settings.folder).toBe("D:\\My sounds"));
+  expect(byId("folder").textContent).toBe("My sounds");
+  expect(readSettings(localStorage.getItem("ezvoice.settings")).folder).toBe("D:\\My sounds");
+  byId("folder").querySelectorAll("button")[1]!.click();
+  expect(settings.folder).toBeNull();
+  expect(on.folder).toHaveBeenCalledTimes(2);
+});
+
+test("the sidebar folds, and stays folded", () => {
+  const settings = readSettings(null);
+  new Panel(settings, events());
+  byId("fold").click();
+  expect(document.body.classList.contains("folded")).toBe(true);
+  expect(readSettings(localStorage.getItem("ezvoice.settings")).folded).toBe(true);
+  byId("fold").click();
+  expect(document.body.classList.contains("folded")).toBe(false);
 });

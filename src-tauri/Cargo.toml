@@ -16,7 +16,7 @@ mp3lame-encoder = "0.3.0"
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
-windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "Globalization", "Graphics_Imaging", "Media_Ocr", "Storage_Streams", "Win32_Media_Audio", "Win32_System_Com"] }
+windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "Globalization", "Graphics_Imaging", "Media_Ocr", "Storage_Streams", "UI_ViewManagement", "Win32_Media_Audio", "Win32_System_Com"] }
 xn = "0.2.16"
 
 [profile.dev]

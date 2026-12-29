@@ -6,18 +6,19 @@ import type { Language } from "./settings";
 
 export interface Made { path: string; name: string; seconds: number }
 export interface Words { text: string; pages: boolean; language: Language | null; first: Language }
-export interface Job { words: Words; source: string | null; voices: Record<Language, string>; speed: number }
+export interface Job { words: Words; name: string | null; source: string | null; folder: string | null; voices: Record<Language, string>; speed: number }
+
+const LATEST = 2;
 
 export class Jobs {
   private turn: Promise<void> = Promise.resolve();
 
-  constructor(private readonly onMade: (made: Made) => void) {}
+  constructor(private readonly list: HTMLElement, private readonly news: HTMLElement) {}
 
-  add(list: HTMLElement, job: Job): Row {
-    const row = new Row();
-    list.append(row.el);
+  add(job: Job): void {
+    const row = new Row((text) => { this.news.textContent = text; });
+    this.list.prepend(row.el);
     this.start(row, job);
-    return row;
   }
 
   private start(row: Row, job: Job): void {
@@ -32,7 +33,7 @@ export class Jobs {
         const made = await invoke<Made>("make_mp3", { job, progress });
         speaking = false;
         row.done(made);
-        this.onMade(made);
+        for (const old of [...this.list.querySelectorAll(".done")].slice(LATEST)) old.remove();
       } catch (error) {
         speaking = false;
         if (!row.stopped) row.failed(errorText(error), () => this.start(row, job));
@@ -41,7 +42,7 @@ export class Jobs {
   }
 }
 
-export function madeRow(made: Made): HTMLLIElement {
+function madeRow(made: Made): HTMLLIElement {
   const status = el("div", "state", { textContent: t("done", { name: made.name, length: lengthText(made.seconds) }), title: made.path });
   const open = (command: string) => (): void => {
     invoke(command, { path: made.path }).catch((error) => { status.textContent = errorText(error); });
@@ -50,22 +51,26 @@ export function madeRow(made: Made): HTMLLIElement {
     iconButton("play", t("listen"), open("listen")), iconButton("folder", t("folder"), open("show_in_folder"))));
 }
 
-export class Row {
+class Row {
   private readonly status = el("div", "state");
   private readonly bar = el("div", "");
   private readonly track = el("div", "track", {}, this.bar);
   private readonly actions = el("div", "actions");
-  el = el("li", "job", {}, el("div", "about", {}, this.status, this.track), this.actions);
   private onStop: (() => void) | null = null;
   stopped = false;
+  el = el("li", "job", {}, el("div", "about", {}, this.status, this.track), this.actions);
+
+  constructor(private readonly say: (text: string) => void) {}
 
   remove(): void {
     this.stopped = true;
+    this.say("");
     this.onStop?.();
     this.el.remove();
   }
 
   state(text: string, share: number): void {
+    this.say(text);
     this.status.textContent = text;
     this.bar.style.width = `${share * 100}%`;
   }
@@ -76,6 +81,7 @@ export class Row {
   }
 
   done(made: Made): void {
+    this.say("");
     this.onStop = null;
     const done = madeRow(made);
     this.el.replaceWith(done);

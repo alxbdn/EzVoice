@@ -9,38 +9,58 @@
   </head>
   <body>
     <main>
-      <section id="chat">
+      <section id="sheet">
+        <div id="file" hidden>
+          <span id="file-name"></span>
+          <button id="close-file" class="icon-btn" type="button" data-title="closeFile"></button>
+        </div>
+        <textarea id="text" spellcheck="false"></textarea>
         <div id="invite">
           <svg class="line-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3" /></svg>
           <h1 data-text="inviteTitle"></h1>
-          <p data-text="inviteHint"></p>
         </div>
-        <ol id="messages" aria-live="polite"></ol>
+        <div class="tools">
+          <button id="choose" class="icon-btn" type="button" data-title="chooseFile"></button>
+          <span id="reading" class="state" role="status" hidden></span>
+          <span id="hearing" class="state" role="status" hidden></span>
+          <button id="dictate" class="icon-btn" type="button" data-title="dictate" hidden></button>
+        </div>
       </section>
-      <div id="bottom">
-        <button id="make-all" class="btn" type="button" hidden></button>
-        <form id="composer">
-          <textarea id="text" rows="1" spellcheck="false"></textarea>
-          <div class="tools">
-            <button id="choose" class="icon-btn" type="button" data-title="chooseFile"></button>
-            <span id="hearing" role="status" hidden></span>
-            <button id="dictate" class="icon-btn" type="button" data-title="dictate" hidden></button>
-            <button id="send" class="icon-btn send" type="submit" data-title="send" disabled></button>
+      <aside id="sidebar">
+        <button id="fold" class="icon-btn" type="button"></button>
+        <div id="panel">
+          <div class="setting">
+            <label class="label" for="language" data-text="language"></label>
+            <select id="language" class="select"></select>
           </div>
-        </form>
-      </div>
-      <aside id="panel">
-        <div class="setting">
-          <label class="label" for="language" data-text="language"></label>
-          <select id="language" class="select"></select>
+          <div class="setting">
+            <span class="label" data-text="voices"></span>
+            <div id="voices"></div>
+          </div>
+          <div class="setting">
+            <label class="label" for="speed"><span data-text="speed"></span><output id="speed-value" for="speed"></output></label>
+            <input id="speed" type="range" min="0.5" max="2" step="0.05" />
+          </div>
+          <div class="setting">
+            <span class="label" data-text="outputFolder"></span>
+            <div id="folder"></div>
+          </div>
+          <div id="latest" class="setting">
+            <span class="label" data-text="latest"></span>
+            <ul id="latest-files"></ul>
+          </div>
         </div>
-        <div class="setting"><span class="label" data-text="voices"></span><div id="voices"></div></div>
-        <div class="setting">
-          <label class="label" for="speed"><span data-text="speed"></span><output id="speed-value" for="speed"></output></label>
-          <input id="speed" type="range" min="0.5" max="2" step="0.05" />
-        </div>
-        <div id="latest" class="setting" hidden><span class="label" data-text="latest"></span><ul id="latest-files"></ul></div>
       </aside>
+      <footer>
+        <label id="name-field"><input id="name" type="text" maxlength="120" spellcheck="false" autocomplete="off" data-title="name" /><span>.mp3</span></label>
+        <div class="buttons">
+          <button id="preview" class="btn" type="button" disabled></button>
+          <button id="translate" class="btn" type="button" data-title="translateSoon" disabled><span data-text="translate"></span></button>
+          <button id="make" class="btn btn-primary" type="button" data-text="makeMp3" disabled></button>
+        </div>
+        <p id="progress" class="state" role="status"></p>
+        <p id="destination" class="state"></p>
+      </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
