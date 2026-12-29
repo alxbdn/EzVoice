@@ -27,7 +27,7 @@ before(async () => {
   await app.until(`document.getElementById("folder").textContent === "made" && !document.getElementById("dictate").hidden`);
 });
 after(async () => {
-  await app.close();
+  await app?.close();
   rmSync(sounds, { recursive: true, force: true });
 });
 

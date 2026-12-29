@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { closeSync, mkdirSync, openSync, ftruncateSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { deflateRawSync } from "node:zlib";
 import { openApp } from "./app.mjs";
 
 let app;
 before(async () => { app = await openApp(); });
-after(() => app.close());
+after(() => app?.close());
 
 const value = () => app.run(`document.getElementById("text").value`);
 
@@ -59,6 +60,13 @@ test("the window shows everything it needs, and nothing is cut off", async () =>
     && !(item.textContent.trim() || item.title || item.labels?.length || item.getAttribute("aria-label"))).map((item) => item.id)`), []);
   assert.equal(await app.run(`document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight`), true);
   assert.equal(await app.run(`document.getElementById("make").disabled && document.getElementById("preview").disabled`), true);
+});
+
+test("the app brings the Visual C++ runtime that it needs", () => {
+  const loaded = execFileSync("powershell", ["-NoProfile", "-Command", `(Get-Process -Id ${app.child.pid}).Modules.FileName`]).toString().split(/\r?\n/);
+  const runtime = loaded.filter((path) => /\\(msvcp|vcruntime)140[^\\]*\.dll$/i.test(path));
+  assert.notEqual(runtime.length, 0);
+  assert.deepEqual(runtime.filter((path) => dirname(path).toLowerCase() !== dirname(app.child.spawnfile).toLowerCase()), []);
 });
 
 test("a dropped file opens, and closes to give the typed text back", async () => {

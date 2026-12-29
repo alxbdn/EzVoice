@@ -51,12 +51,6 @@ jobs:
       - name: Frontend tests
         run: npm test
 
-      - name: Build the app
-        run: npm run e2e:build
-
-      - name: End-to-end and attack tests
-        run: npm run e2e
-
       - name: Rust formatting
         run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
 
@@ -71,3 +65,53 @@ jobs:
           cargo fmt --manifest-path src-tauri/voice/Cargo.toml --check
           cargo test --manifest-path src-tauri/voice/Cargo.toml
           cargo clippy --manifest-path src-tauri/voice/Cargo.toml --all-targets -- -D warnings
+
+  e2e:
+    name: DAST - running app
+    runs-on: windows-latest
+    timeout-minutes: 30
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build the app
+        run: npm run e2e:build
+
+      - name: End-to-end and attack tests
+        run: npm run e2e
+        timeout-minutes: 5
+
+      - name: Diagnose
+        if: failure()
+        shell: pwsh
+        run: |
+          $env:WEBVIEW2_USER_DATA_FOLDER = "$env:RUNNER_TEMP\wv"
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9555"
+          $app = Start-Process src-tauri/target/debug/ezvoice.exe -PassThru
+          Start-Sleep 15
+          "exited $($app.HasExited) $($app.ExitCode) title $((Get-Process -Id $app.Id -ErrorAction SilentlyContinue).MainWindowTitle)"
+          Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | ForEach-Object { $_.CommandLine.Substring(0, [Math]::Min(700, $_.CommandLine.Length)) }
+          try { (Invoke-WebRequest http://127.0.0.1:9555/json).Content } catch { "$_" }
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2 } -MaxEvents 5 -ErrorAction SilentlyContinue | Format-List Message
+          Stop-Process -Id $app.Id -ErrorAction SilentlyContinue

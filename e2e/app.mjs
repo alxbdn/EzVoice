@@ -8,15 +8,16 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 let port = 9400;
 
 async function pageOf(at) {
+  let seen = "no answer";
   for (let tries = 0; tries < 150; tries++) {
     try {
-      const pages = await (await fetch(`http://127.0.0.1:${at}/json`)).json();
+      const pages = seen = await (await fetch(`http://127.0.0.1:${at}/json`)).json();
       const page = pages.find(({ type, url }) => type === "page" && URL.parse(url)?.origin === "http://tauri.localhost");
       if (page) return page.webSocketDebuggerUrl;
     } catch {}
     await wait(200);
   }
-  throw new Error("the window did not open");
+  throw new Error(`the window did not open: ${JSON.stringify(seen)}`);
 }
 
 export async function openApp({ files = [], env = {} } = {}) {
@@ -30,7 +31,11 @@ export async function openApp({ files = [], env = {} } = {}) {
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${at} --mute-audio --lang=en-US`,
     },
   });
-  const socket = new WebSocket(await pageOf(at));
+  const debugged = await pageOf(at).catch((error) => {
+    child.kill();
+    throw error;
+  });
+  const socket = new WebSocket(debugged);
   await new Promise((done, failed) => { socket.onopen = done; socket.onerror = failed; });
   const answers = new Map();
   const problems = [];
