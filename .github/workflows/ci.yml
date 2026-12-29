@@ -51,6 +51,12 @@ jobs:
       - name: Frontend tests
         run: npm test
 
+      - name: Build the app
+        run: npm run e2e:build
+
+      - name: End-to-end and attack tests
+        run: npm run e2e
+
       - name: Rust formatting
         run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
 

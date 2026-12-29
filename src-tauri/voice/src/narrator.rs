@@ -194,4 +194,68 @@ mod tests {
         assert!(start_of(&lines).len() < 200);
         assert_eq!(start_of(&["Un.".into(), "Deux.".into()]), ["Un.", "Deux."]);
     }
+
+    #[test]
+    fn no_text_can_stop_the_reading() {
+        const PARTS: [&str; 44] = [
+            "a",
+            "é",
+            "e\u{301}",
+            "I",
+            "XIV",
+            "St",
+            "0",
+            "12",
+            "1,5",
+            "3.14",
+            "%",
+            "€",
+            "$",
+            "°C",
+            "km/h",
+            "h",
+            ":",
+            "-",
+            "–",
+            "/",
+            ".",
+            "...",
+            "…",
+            ",",
+            "'",
+            "’",
+            "«",
+            "*",
+            "#",
+            "_",
+            "`",
+            "[",
+            "](",
+            ")",
+            "|",
+            " ",
+            "\u{a0}",
+            "\n",
+            "\t",
+            "\u{200b}",
+            "🎉",
+            "你",
+            "ß",
+            "99999999999999999999999",
+        ];
+        let mut seed = 7_u64;
+        for _ in 0..150 {
+            let text: String = (0..24)
+                .map(|_| {
+                    seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+                    PARTS[(seed >> 33) as usize % PARTS.len()]
+                })
+                .collect();
+            for line in lines_of_text(&text).iter().chain(&lines_of_pages(&text)) {
+                for language in Language::ALL {
+                    say(line, language);
+                }
+            }
+        }
+    }
 }

@@ -17,6 +17,8 @@ use ezvoice_engine::source::decode;
 use ezvoice_engine::transcriber::is_ready;
 use mp3::Encoder;
 use serde::{Deserialize, Serialize};
+use std::fs::File;
+use std::io::Read;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -26,6 +28,8 @@ use tauri::ipc::{Channel, Response};
 use tauri::{AppHandle, Manager, State};
 
 const MOST_THREADS: usize = 4;
+const LARGEST_TEXT: u64 = 20 * 1024 * 1024;
+const LARGEST_BOOK: u64 = 500 * 1024 * 1024;
 const SPEEDS: std::ops::RangeInclusive<f32> = 0.5..=2.0;
 
 type Outcome<T> = Result<T, String>;
@@ -93,11 +97,20 @@ fn has_ending(path: &Path, endings: &[&str]) -> bool {
     path.extension().is_some_and(|end| endings.iter().any(|known| end.eq_ignore_ascii_case(known)))
 }
 
-fn read_file(path: &Path, endings: &[&str]) -> Outcome<Vec<u8>> {
+fn read_file(path: &Path, endings: &[&str], largest: u64) -> Outcome<Vec<u8>> {
     if !has_ending(path, endings) {
         return Err("unknown-file".into());
     }
-    std::fs::read(path).map_err(|_| "cannot-read".into())
+    let mut content = Vec::new();
+    let file = File::open(path).map_err(|_| "cannot-read")?;
+    if file.metadata().map_err(|_| "cannot-read")?.len() > largest {
+        return Err("too-large".into());
+    }
+    file.take(largest + 1).read_to_end(&mut content).map_err(|_| "cannot-read")?;
+    if content.len() as u64 > largest {
+        return Err("too-large".into());
+    }
+    Ok(content)
 }
 
 #[tauri::command]
@@ -107,12 +120,12 @@ fn files_given() -> Vec<PathBuf> {
 
 #[tauri::command(async)]
 fn read_text(path: PathBuf) -> Outcome<String> {
-    decode(&read_file(&path, &["txt", "md"])?).ok_or_else(|| "unknown-file".into())
+    decode(&read_file(&path, &["txt", "md"], LARGEST_TEXT)?).ok_or_else(|| "unknown-file".into())
 }
 
 #[tauri::command(async)]
 fn read_book(path: PathBuf) -> Outcome<Response> {
-    read_file(&path, &["pdf", "epub"]).map(Response::new)
+    read_file(&path, &["pdf", "epub"], LARGEST_BOOK).map(Response::new)
 }
 
 #[tauri::command(async)]
@@ -315,6 +328,15 @@ fn threads() -> usize {
     std::thread::available_parallelism().map_or(1, |count| count.get()).min(MOST_THREADS)
 }
 
+fn stays_inside(url: &tauri::Url) -> bool {
+    url.host_str() == Some("tauri.localhost")
+        || tauri::is_dev() && url.port() == Some(5183) && url.host_str() == Some("localhost")
+}
+
+fn border<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri::plugin::Builder::new("border").on_navigation(|_, url| stays_inside(url)).build()
+}
+
 fn text_scale() -> f64 {
     windows::UI::ViewManagement::UISettings::new().and_then(|settings| settings.TextScaleFactor()).unwrap_or(1.0)
 }
@@ -328,6 +350,7 @@ fn main() {
     xn::set_num_threads(threads());
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(border())
         .manage(Studio::default())
         .invoke_handler(tauri::generate_handler![
             files_given,
@@ -350,4 +373,34 @@ fn main() {
         ])
         .run(context)
         .expect("EzVoice cannot start");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_window_never_leaves_the_app() {
+        let stays = |url: &str| stays_inside(&url.parse().unwrap());
+        assert!(stays("http://tauri.localhost/index.html"));
+        for url in [
+            "https://example.com",
+            "https://tauri.localhost.example.com",
+            "file:///C:/a.html",
+            "data:text/html,a",
+            "http://localhost:80",
+        ] {
+            assert!(!stays(url), "{url}");
+        }
+    }
+
+    #[test]
+    fn a_file_is_read_up_to_its_limit() {
+        let path = std::env::temp_dir().join(format!("ezvoice-limit-{}.txt", std::process::id()));
+        std::fs::write(&path, "12345").unwrap();
+        assert_eq!(read_file(&path, &["txt"], 5).unwrap(), b"12345");
+        assert_eq!(read_file(&path, &["txt"], 4).unwrap_err(), "too-large");
+        assert_eq!(read_file(&path, &["pdf"], 5).unwrap_err(), "unknown-file");
+        std::fs::remove_file(path).unwrap();
+    }
 }

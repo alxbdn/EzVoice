@@ -7,6 +7,7 @@ const BLOCKS = new Set([
 const SILENT = new Set(["audio", "head", "iframe", "math", "nav", "object", "rp", "rt", "script", "style", "svg", "template", "title", "video"]);
 const SILENT_PARTS = /\b(noteref|pagebreak|page-list|toc|footnotes?|endnotes?|rearnotes?)\b/;
 const PAGES = new Set(["application/xhtml+xml", "text/html", "application/x-dtbook+xml"]);
+const LONGEST_BOOK = 50 * 1024 * 1024;
 const FONT_OBFUSCATION = new Set(["http://www.idpf.org/2008/embedding", "http://ns.adobe.com/pdf/enc#RC"]);
 
 export interface BookText { text: string; language: string }
@@ -75,15 +76,18 @@ export async function epubText(bytes: Uint8Array, onChapter: (chapter: number, c
     await refuseLocked(zip);
     const { paths, language } = await chapters(zip);
     const lines: string[] = [];
+    let length = 0;
     for (const [index, path] of paths.entries()) {
       if (!onChapter(index + 1, paths.length)) break;
       const source = await zip.text(path);
+      length += source.length;
+      if (length > LONGEST_BOOK) throw "too-large";
       let doc = parse(source, "application/xhtml+xml");
       if (doc.getElementsByTagName("parsererror").length > 0 || !doc.body) doc = parse(source, "text/html");
-      lines.push(...chapterLines(doc));
+      for (const line of chapterLines(doc)) lines.push(line);
     }
     return { text: lines.join("\n"), language };
   } catch (error) {
-    throw error === "locked-book" ? error : "cannot-read";
+    throw error === "locked-book" || error === "too-large" ? error : "cannot-read";
   }
 }

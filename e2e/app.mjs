@@ -1,0 +1,94 @@
+import { spawn } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const EXE = resolve(process.env.EZVOICE_EXE ?? "src-tauri/target/debug/ezvoice.exe");
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+let port = 9400;
+
+async function pageOf(at) {
+  for (let tries = 0; tries < 150; tries++) {
+    try {
+      const pages = await (await fetch(`http://127.0.0.1:${at}/json`)).json();
+      const page = pages.find(({ type, url }) => type === "page" && url.startsWith("http://tauri.localhost"));
+      if (page) return page.webSocketDebuggerUrl;
+    } catch {}
+    await wait(200);
+  }
+  throw new Error("the window did not open");
+}
+
+export async function openApp({ files = [], env = {} } = {}) {
+  if (!existsSync(EXE)) throw new Error(`${EXE} is missing: run "npm run e2e:build"`);
+  const folder = mkdtempSync(join(tmpdir(), "ezvoice-e2e-"));
+  const at = port++;
+  const child = spawn(EXE, files, {
+    stdio: "ignore",
+    env: {
+      ...process.env, ...env, WEBVIEW2_USER_DATA_FOLDER: join(folder, "webview"),
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${at} --mute-audio --lang=en-US`,
+    },
+  });
+  const socket = new WebSocket(await pageOf(at));
+  await new Promise((done, failed) => { socket.onopen = done; socket.onerror = failed; });
+  const answers = new Map();
+  const problems = [];
+  let last = 0;
+  socket.onmessage = ({ data }) => {
+    const { id, result, error, method, params } = JSON.parse(data);
+    if (id) answers.get(id)?.(error ? { error } : result);
+    if (method === "Runtime.exceptionThrown") problems.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text);
+  };
+  const send = (method, params = {}) => new Promise((done) => {
+    answers.set(++last, done);
+    socket.send(JSON.stringify({ id: last, method, params }));
+  });
+  await send("Runtime.enable");
+  const run = async (expression) => {
+    const { result, exceptionDetails, error } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+    if (exceptionDetails || error) throw new Error(exceptionDetails?.exception?.description ?? JSON.stringify(exceptionDetails ?? error));
+    return result.value;
+  };
+  const until = async (expression, ms = 20_000) => {
+    const start = Date.now();
+    for (;;) {
+      const value = await run(expression);
+      if (value) return value;
+      if (Date.now() - start > ms) throw new Error(`never true: ${expression}`);
+      await wait(50);
+    }
+  };
+  const invoke = async (command, args = {}) => JSON.parse(await run(
+    `window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)})
+      .then((ok) => JSON.stringify({ ok: ok ?? null }), (error) => JSON.stringify({ error: String(error?.message ?? error) }))`,
+  ));
+  await until(`document.querySelectorAll("#language option").length > 0`);
+  return {
+    child, folder, invoke, problems, run, send, until, wait,
+    file(name, content) {
+      const path = join(folder, name);
+      writeFileSync(path, content);
+      return path;
+    },
+    type: async (text) => {
+      await run(`document.getElementById("text").select()`);
+      await send("Input.insertText", { text });
+    },
+    click: (id) => run(`document.getElementById(${JSON.stringify(id)}).click()`),
+    text: (id) => run(`document.getElementById(${JSON.stringify(id)}).textContent`),
+    drop: (paths) => invoke("plugin:event|emit_to", {
+      target: { kind: "Webview", label: "main" }, event: "tauri://drag-drop", payload: { paths, position: { x: 10, y: 10 } },
+    }),
+    async close() {
+      socket.close();
+      if (child.exitCode === null) {
+        const gone = new Promise((done) => child.once("exit", done));
+        child.kill();
+        await gone;
+      }
+      await wait(500);
+      rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+    },
+  };
+}
