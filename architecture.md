@@ -1,0 +1,42 @@
+# Architecture
+
+EzVoice is a [Tauri 2](https://tauri.app) desktop app for Windows: a TypeScript interface in the system webview, a Rust back end that writes the MP3, and a speech engine in its own crate. The interface and the back end talk only through Tauri commands.
+
+```mermaid
+flowchart LR
+  user([User]) --> ui
+  subgraph webview["Webview"]
+    ui["Interface<br/>src/*.ts"] --> books["src/pdf, src/epub<br/>text of PDFs and books"]
+  end
+  ui -- "Tauri commands" --> app
+  subgraph rust["Rust back end (src-tauri/src)"]
+    app["main.rs"] --> narrator
+    app --> ocr["ocr.rs<br/>Windows text recognition"]
+    narrator -- "sound" --> stretch["stretch.rs<br/>speed"] --> mp3["mp3.rs<br/>LAME"]
+  end
+  subgraph engine["Speech engine (src-tauri/voice)"]
+    narrator["narrator.rs"] --> words["language and spoken text"] --> model["engine.rs<br/>Pocket TTS"]
+  end
+  mp3 --> file[(MP3)]
+```
+
+## Interface (`src/`)
+
+- Plain TypeScript (strict mode), no framework, bundled by Vite.
+- `main.ts` draws the window. `jobs.ts` (`Jobs`) runs the jobs one after the other and shows their progress. `settings.ts` keeps the language, the voices and the speed in `localStorage`. `i18n.ts` holds every string in English and French.
+- `book-text.ts` returns the text of a PDF or an EPUB. `epub/` opens the book and follows the order of its chapters.
+- `pdf/` comes from EzReader. `reading-order.ts` puts the text of a page in the order of reading, without headers, page numbers and footnotes. `garbled-text.ts` finds a page whose text is noise: that page, and a scanned page, go through the text recognition of Windows (`live-text.ts`).
+
+## Back end (`src-tauri/src/`)
+
+- `main.rs` holds the Tauri commands. The MP3 goes next to the source, or in `Music\EzVoice` for a text that is not in a file.
+- `stretch.rs` changes the speed and keeps the pitch. `mp3.rs` encodes the sound while it is made, into a `.mp3.part` file that gets its real name at the end. A stopped job leaves no file.
+- `ocr.rs` calls the text recognition of Windows.
+
+## Speech engine (`src-tauri/voice/`)
+
+- `narrator.rs` reads the lines one by one, with a pause between them. It keeps two languages in memory at most.
+- `guess.rs` finds the language of each line. A line that is too short to tell takes the language of the whole text.
+- The model only knows ordinary prose: a digit, a title in capitals or a symbol spoils the rest of the sentence. `chat.rs` removes the Markdown and writes each line the way it is said. `numbers.rs`, `units.rs`, `shorthand.rs`, `roman.rs` and `capitals.rs` hold the rules of French and English. `europe.rs` and `counting.rs` hold the rules of the other five languages.
+- `engine.rs` runs the model on the processor and sends the sound while it is made. `pack.rs` reads the pack.
+- `bin/pack.rs` (`ezvoice-pack`) makes the pack from the originals. `npm run voices` downloads them first.
