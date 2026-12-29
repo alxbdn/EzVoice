@@ -211,7 +211,7 @@ fn spanish(n: u64) -> String {
 }
 
 fn portuguese(n: u64) -> String {
-    let link = |rest: u64| if rest < 100 || rest < THOUSAND && rest % 100 == 0 { " e " } else { " " };
+    let link = |rest: u64| if rest < 100 || rest < THOUSAND && rest.is_multiple_of(100) { " e " } else { " " };
     let large = |unit: u64, one: &str, several: &str| {
         let head = match n / unit {
             1 => format!("um {one}"),
@@ -383,14 +383,14 @@ pub fn rank(n: u64, language: Language) -> String {
             3 => "dritte".into(),
             7 => "siebte".into(),
             8 => "achte".into(),
-            1..=19 => format!("{}te", german(n)),
+            2 | 4..=6 | 9..=19 => format!("{}te", german(n)),
             _ => format!("{}ste", german(n)),
         }),
         Language::Dutch if n > 0 => after_hundreds(|n| match n {
             1 => "eerste".into(),
             3 => "derde".into(),
             8 => "achtste".into(),
-            1..=19 => format!("{}de", dutch(n)),
+            2 | 4..=7 | 9..=19 => format!("{}de", dutch(n)),
             _ => format!("{}ste", dutch(n)),
         }),
         Language::English | Language::French => crate::numbers::ordinal(n, language),
