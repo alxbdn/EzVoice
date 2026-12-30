@@ -2,7 +2,7 @@ export const LANGUAGES = ["fr", "en", "es", "de", "it", "pt", "nl"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export const VOICES: Record<Language, readonly string[]> = {
-  fr: ["amelie", "alex"],
+  fr: ["orlane", "loic"],
   en: ["ashley", "brad"],
   es: ["carmen", "pablo"],
   de: ["heidi", "hans"],
@@ -11,7 +11,9 @@ export const VOICES: Record<Language, readonly string[]> = {
   nl: ["anneke", "kees"],
 };
 
-const WRITTEN: Record<string, string> = { amelie: "Amélie", joao: "João" };
+const WRITTEN: Record<string, string> = { loic: "Loïc", joao: "João" };
+
+const RENAMED: Record<string, string> = { alex: "loic" };
 
 export const voiceName = (voice: string): string => WRITTEN[voice] ?? voice[0]!.toUpperCase() + voice.slice(1);
 
@@ -32,7 +34,8 @@ export function readSettings(saved: string | null): Settings {
   try { found = (JSON.parse(saved ?? "{}") ?? {}) as Partial<Settings>; } catch {}
   const voices = Object.fromEntries(LANGUAGES.map((language) => {
     const names = VOICES[language];
-    return [language, names.find((name) => name === found.voices?.[language]) ?? names[0]!];
+    const chosen = found.voices?.[language] ?? "";
+    return [language, names.find((name) => name === (RENAMED[chosen] ?? chosen)) ?? names[0]!];
   })) as Record<Language, string>;
   const speed = Number(found.speed);
   const folder = typeof found.folder === "string" && found.folder ? found.folder : null;
