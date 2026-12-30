@@ -106,13 +106,13 @@
   {
     "folder": "src-tauri/translation",
     "only": "--translation",
-    "repository": "mradermacher/Hy-MT3-1.8B-i1-GGUF",
-    "revision": "cd6e3cb93f4c2d90bcc474d1f2fd95ec2d52c2af",
+    "repository": "alxbdn/ezvoice",
+    "revision": "c60cd408142d2cc4c21b688e31dcd458bbc97b73",
     "files": [
       {
         "name": "weights.gguf",
-        "path": "Hy-MT3-1.8B.i1-Q4_K_M.gguf",
-        "sha256": "3164345bbdf48b60c96170d0d73e0e3540d726a1ae903bcf8747279ba3b46581"
+        "path": "weights.gguf",
+        "sha256": "4bec8938c3e90901fa0b839f069a247eaaa0542d7adc538830555598b5d4d939"
       }
     ]
   },

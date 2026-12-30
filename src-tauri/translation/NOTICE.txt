@@ -1,12 +1,18 @@
 The translation of EzVoice uses Hy-MT3-1.8B by Tencent, under the Apache License 2.0: see LICENSE.txt.
 
 weights.gguf
-  Model:    tencent/Hy-MT3-1.8B by Tencent
+  Base:     tencent/Hy-MT3-1.8B by Tencent
             https://huggingface.co/tencent/Hy-MT3-1.8B
-  Changes:  conversion to GGUF with 4-bit weights by mradermacher
-            https://huggingface.co/mradermacher/Hy-MT3-1.8B-i1-GGUF
+  Hosted:   alxbdn/ezvoice
+            https://huggingface.co/alxbdn/ezvoice
+  Changes:  LoRA fine-tuning for spoken French, idioms, grammatical gender and
+            multi-turn context, merged and quantized to 4-bit GGUF (Q4_K_M)
+            with the importance matrix of mradermacher/Hy-MT3-1.8B-i1-GGUF.
+  Training: Tatoeba (CC-BY 2.0 FR), French Wiktionary and Wikipedia
+            (CC BY-SA 4.0), Project Gutenberg public domain novels, and
+            synthetic data from Apache-2.0 models (Hy-MT3-7B, Gemma 4 26B-A4B).
 
 tokenizer.json
   Source:   tencent/Hy-MT3-1.8B by Tencent
 
-The files are not changed by EzVoice. "npm run voices -- --translation" downloads them.
+"npm run voices -- --translation" downloads both files.
