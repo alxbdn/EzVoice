@@ -25,8 +25,8 @@ test("a menu and the veil behind a dialog have their own colours in dark", () =>
   expect(css).toMatch(/dialog::backdrop \{ background: var\(--overlay\)/);
 });
 
-test("a chosen voice is red, and filled when its language is found in the text", () => {
-  expect(css).toMatch(/\n\.choice\[aria-checked="true"\] \{[^}]*color: var\(--brand\)/);
+test("a chosen voice is red only when its language is found in the text", () => {
+  expect(css).toMatch(/\n\.choice\[aria-checked="true"\] \{[^}]*color: var\(--foreground\)/);
   expect(css).toMatch(/\.detected \.choice\[aria-checked="true"\] \{ background: var\(--brand\)/);
 });
 
