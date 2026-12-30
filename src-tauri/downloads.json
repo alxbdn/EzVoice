@@ -206,8 +206,8 @@
       "files": [
         {
           "path": "translation/weights.gguf",
-          "size": 1133082432,
-          "sha256": "3164345bbdf48b60c96170d0d73e0e3540d726a1ae903bcf8747279ba3b46581"
+          "size": 1133080800,
+          "sha256": "4bec8938c3e90901fa0b839f069a247eaaa0542d7adc538830555598b5d4d939"
         },
         {
           "path": "translation/tokenizer.json",
