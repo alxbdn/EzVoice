@@ -17,7 +17,7 @@ serde_json = "1"
 sha2 = "0.11"
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
-windows = { version = "0.62", features = ["UI_ViewManagement", "Win32_Media_Audio", "Win32_System_Com"] }
+windows = { version = "0.101", features = ["UI_ViewManagement", "Win32_Media_Audio", "Win32_System_Com"] }
 xn = "0.2.16"
 
 [profile.dev]
