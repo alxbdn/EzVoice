@@ -14,3 +14,5 @@ originals/
 portable/
 *.mp3
 !public/samples/*.mp3
+docs/features.md
+docs/build.md

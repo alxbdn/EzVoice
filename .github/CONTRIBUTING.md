@@ -10,13 +10,24 @@ For a **security problem**, do not open an issue: follow [SECURITY.md](SECURITY.
 
 ## Set up
 
-You need Windows, Rust (stable), Node.js 22 or later, and the [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/) (the Visual Studio C++ Build Tools).
+You need Windows 10 or 11 (64-bit), a processor with AVX2, Rust (stable), Node.js 22 or later, and the [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/) (the Visual Studio C++ Build Tools).
 
 ```powershell
 npm install
-npm run voices
-npm run tauri dev
+npm run voices         # download the speech models, once
+npm run tauri dev      # run in development
+npm run installers     # build the light and the offline installer
 ```
+
+`npm run voices` downloads about 2.2 GB from Hugging Face, checks each file, and makes the models of the voices smaller. The app then needs about 1.6 GB.
+
+- To leave out a language, delete its folder in `src-tauri/voices/` before you build.
+- To leave out the dictation, delete `encoder.onnx` in `src-tauri/dictation/`. The app then offers it as a download.
+- To add the translation, run `npm run voices -- --translation`. It downloads 1.1 GB more. An installer cannot be larger than 2 GB, so delete `weights.gguf` in `src-tauri/translation/` before you build the offline one.
+
+`npm run downloads` writes `src-tauri/downloads.json`, the list of the files that the app can download. It puts those files in `src-tauri/target/downloads/`, ready for a release. It needs the voices, the dictation and the translation.
+
+The interface is in `src/`, the app is in `src-tauri/`, and the speech engine is in `src-tauri/voice/`. Read [architecture.md](../architecture.md) for the parts of the code, [GLOSSARY.md](../GLOSSARY.md) for its words, and [docs/adr](../docs/adr) for the reasons of the decisions. The [code of conduct](CODE_OF_CONDUCT.md) applies to all contributions.
 
 The tests do not need the voices. One test needs the translation model, and passes without a check when it is missing. After a change in the translation, run it:
 

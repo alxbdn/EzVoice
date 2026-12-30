@@ -1,118 +1,62 @@
 <div align="center">
 
-<img src="src-tauri/icons/128x128@2x.png" width="96" alt="EzVoice logo">
+<img src="src-tauri/icons/128x128@2x.png" width="88" alt="EzVoice logo">
 
 # EzVoice
 
-**Turn a text into an MP3, on Windows.**
+**Speak or write a text, and EzVoice reads it aloud.**<br>
+It operates on your computer. No account, no cloud, no telemetry.
 
-Write, dictate or paste a text, hear it, then make the MP3. Fourteen voices in seven languages.<br>
-Everything runs on your computer: no account, no subscription, no cloud, no telemetry.
-
-[![Platform](https://img.shields.io/badge/platform-Windows-informational?style=flat-square)](#download)
-[![License: MIT](https://img.shields.io/github/license/alxbdn/EzVoice?style=flat-square)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/alxbdn/EzVoice/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/alxbdn/EzVoice/actions/workflows/ci.yml)
-[![Security](https://img.shields.io/github/actions/workflow/status/alxbdn/EzVoice/security.yml?branch=main&style=flat-square&label=security%20scans)](https://github.com/alxbdn/EzVoice/actions/workflows/security.yml)
-
-[Download](#download) · [Features](#features) · [Voices](#voices) · [Security](#security-and-privacy) · [Build](#build-from-source) · [Architecture](architecture.md) · [Contributing](.github/CONTRIBUTING.md)
+<a href="#install"><img src=".github/readme/windows.svg" width="56" alt="Install on Windows"></a>&nbsp;&nbsp;
+<a href="#install"><img src=".github/readme/macos.svg" width="56" alt="Install on macOS"></a>&nbsp;&nbsp;
+<a href="#install"><img src=".github/readme/linux.svg" width="56" alt="Install on Linux"></a>&nbsp;&nbsp;
+<a href="https://www.buymeacoffee.com/alxbdn"><img src=".github/readme/coffee.svg" width="56" alt="Buy me a coffee"></a>
 
 <br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/ezvoice-dark.png">
-  <img src=".github/readme/ezvoice-light.png" alt="EzVoice: a text in a frame with the buttons to hear it and to make its MP3, next to the choice of language, voices, speed and folder, and the latest MP3 files" width="560">
-</picture>
+<img src=".github/readme/banner.svg" width="860" alt="Turn text into speech. EzVoice reads the lines of a text and makes the sound.">
 
 </div>
 
----
+## From text to natural speech
 
-## Download
+<p align="center">
+<img src=".github/readme/card-dictation.svg" width="410" alt="Step 1. Speak or write."
+><img src=".github/readme/card-translate.svg" width="410" alt="Step 2. Translate it locally."
+><img src=".github/readme/card-voices.svg" width="410" alt="Step 3. Choose a voice."
+><img src=".github/readme/card-mp3.svg" width="410" alt="Step 4. Make the MP3.">
+</p>
 
-Get the installer from the [latest release](https://github.com/alxbdn/EzVoice/releases/latest). It is about 1.4 GB, because the voices are inside. The app then takes about 1.7 GB, and works without the internet.
+- **14 voices.** French, English, Spanish, German, Italian, Portuguese and Dutch.
+- **Preview.** Hear the start before you make the file.
+- **Speed.** From 0.5× to 2×, at the same pitch.
 
-You need Windows 10 or 11 (64-bit) and a processor with AVX2, which most computers made since 2015 have. The installer is not signed, so Windows can show a warning: choose **More info**, then **Run anyway**.
+## Install
 
----
+EzVoice is available on Windows, macOS and Linux. Get it from the [latest release](https://github.com/alxbdn/EzVoice/releases/latest).
 
-## Features
+## Privacy and security
 
-- **Preview**: hear the start of your own text, 30 seconds at most, before you make the MP3
-- **Dictation**: speak in one of the 25 languages that it knows, and the words are written for you, with their punctuation
-- **Translation**, coming soon: the installer cannot hold its model yet, so its button only says so. If you build the app yourself, you can [add the model](#build-from-source)
-- **Any text that you can copy**: paste it, or write it. EzVoice does not open files. Markdown is read without its symbols
-- **Languages**: EzVoice finds the language of each part of the text, or you choose one
-- **Numbers, dates, times, prices, units and Roman numerals** are read as words, with the rules of each language
-- **Speed**: from 0.5× to 2×, at the same pitch
-- **Name and folder**: EzVoice proposes a name that you can change. The MP3 goes in `Music\EzVoice`, or in the folder that you choose
-- **Your files stay as they are**: EzVoice never replaces a file. A second MP3 gets a number after its name
+- EzVoice does not send your texts or the sound of your voice to a server.
+- The speech, the dictation and the translation operate on your computer.
+- GitHub Actions examines the code after every change and every week.
 
-The interface is in English and French, with a light and a dark theme.
+[Privacy policy](.github/PRIVACY.md) · [Security policy](.github/SECURITY.md) · [Security scans](https://github.com/alxbdn/EzVoice/actions/workflows/security.yml)
 
-## Voices
+## Contribute
 
-| Language | Woman | Man |
-|----------|-------|-----|
-| French | Amélie | Alex |
-| English | Ashley | Brad |
-| Spanish | Carmen | Pablo |
-| German | Heidi | Hans |
-| Italian | Bianca | Mario |
-| Portuguese | Maria | João |
-| Dutch | Anneke | Kees |
-
-The names are not the names of the people who recorded the voices. Do not use the voices to imitate a person or to mislead people.
-
----
-
-## Security and privacy
-
-- No account, no analytics, no telemetry, and no network connection except the downloads that you ask for: see the [privacy policy](.github/PRIVACY.md)
-- The speech models run on your processor. No text and no sound is sent anywhere
-- The window cannot reach the network, and it cannot open another page. It cannot read a file of your computer
-
-Every push, every pull request and every week, GitHub Actions checks the code:
-
-| Check | Tool |
-|-------|------|
-| Known vulnerabilities in dependencies (SCA) | `npm audit`, `cargo deny` (RustSec advisories, licenses, sources) |
-| Static analysis (SAST) | CodeQL `security-extended` on TypeScript, Rust and the workflows |
-| Attacks on the running app (DAST) | `npm run e2e`: dropped files, refused commands, attempts to reach the network |
-| Supply chain | Dependabot updates, third-party actions pinned to a commit |
-
-To report a vulnerability privately, see [SECURITY.md](.github/SECURITY.md).
-
----
-
-## Build from source
-
-EzVoice is built with Rust, TypeScript and [Tauri 2](https://tauri.app). You need Windows 10 or 11 (64-bit), a processor with AVX2, Rust (stable), Node.js 22 or later, and the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
-
-```powershell
-npm install
-npm run voices         # download the speech models, once
-npm run tauri dev      # run in development
-npm run installers     # build the light and the offline installer
-```
-
-`npm run voices` downloads about 2.2 GB from Hugging Face, checks each file, and makes the models of the voices smaller. The app then needs about 1.6 GB. To leave out a language, delete its folder in `src-tauri/voices/` before you build. To leave out the dictation, delete `encoder.onnx` in `src-tauri/dictation/`: the app then offers it as a download.
-
-To add the translation, run `npm run voices -- --translation`: it downloads 1.1 GB more. An installer cannot be larger than 2 GB, so remove `weights.gguf` from `src-tauri/translation/` before you build the offline one.
-
-`npm run downloads` writes `src-tauri/downloads.json`, the list of the files that the app can download, and puts those files in `src-tauri/target/downloads/`, ready for a release. It needs the voices, the dictation and the translation.
-
-The interface lives in `src/`, the app in `src-tauri/`, and the speech engine in `src-tauri/voice/`. Before you open a pull request, run the checks that CI runs: [CONTRIBUTING.md](.github/CONTRIBUTING.md) lists them.
-
-Bug reports and ideas are welcome in the [issues](https://github.com/alxbdn/EzVoice/issues). See [architecture.md](architecture.md) for how the code is organized, [GLOSSARY.md](GLOSSARY.md) for the words it uses, [docs/adr](docs/adr) for why things are the way they are, and the [code of conduct](.github/CODE_OF_CONDUCT.md).
-
----
-
-## Support
+To build EzVoice or send a change, read the [contributing guide](.github/CONTRIBUTING.md) and the [architecture](architecture.md). To report a problem, open an [issue](https://github.com/alxbdn/EzVoice/issues).
 
 EzVoice is free. If it saves you time, you can [buy me a coffee](https://www.buymeacoffee.com/alxbdn).
 
-## Credits and license
+## Credits
 
-The speech models are [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) by Kyutai, under CC BY 4.0. The voices come from the Unmute Voice Donation Project, the CML-TTS Dataset and Kyutai: [NOTICE.txt](src-tauri/voices/NOTICE.txt) lists the source of each one. The dictation is [Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra) by Moondream, made from Parakeet TDT 0.6B v3 by NVIDIA, under CC BY 4.0: see its [NOTICE.txt](src-tauri/dictation/NOTICE.txt). The translation is [Hy-MT3-1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B) by Tencent, under the Apache License 2.0: see its [NOTICE.txt](src-tauri/translation/NOTICE.txt). The MP3 files are made with [LAME](https://lame.sourceforge.io/) (LGPL).
+| Part | Source | License |
+|------|--------|---------|
+| Speech | [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) by Kyutai | CC BY 4.0 |
+| Voices | Unmute Voice Donation Project, CML-TTS Dataset and Kyutai: [source of each voice](src-tauri/voices/NOTICE.txt) | CC0 and CC BY 4.0 |
+| Dictation | [Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra) by Moondream, made from Parakeet TDT 0.6B v3 by NVIDIA: [notice](src-tauri/dictation/NOTICE.txt) | CC BY 4.0 |
+| Translation | [Hy-MT3-1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B) by Tencent, with more training for EzVoice: [notice](src-tauri/translation/NOTICE.txt) | Apache 2.0 |
+| MP3 files | [LAME](https://lame.sourceforge.io/) | LGPL |
 
-EzVoice is released under the [MIT license](LICENSE).
+[MIT license](LICENSE)
