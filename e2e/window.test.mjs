@@ -24,23 +24,34 @@ test("the app brings the Visual C++ runtime that it needs", () => {
   assert.deepEqual(runtime.filter((path) => dirname(path).toLowerCase() !== dirname(app.child.spawnfile).toLowerCase()), []);
 });
 
+async function drop(id, data) {
+  const { x, y } = await app.call((name) => {
+    const box = document.getElementById(name).getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }, id);
+  for (const type of ["dragEnter", "dragOver", "drop"]) await app.send("Input.dispatchDragEvent", { type, x, y, data: { ...data, dragOperationsMask: 1 } });
+}
+
 test("a file cannot be dropped, and the typed text stays", async () => {
   await app.type("My own text.");
   await app.run(`window.refused = []; for (const moment of ["dragover", "drop"]) addEventListener(moment, (event) => refused.push(event.defaultPrevented && event.dataTransfer.dropEffect))`);
-  const data = { items: [], files: [app.file("notes.txt", "Another text.")], dragOperationsMask: 1 };
+  const path = app.file("notes.txt", "Another text.");
   for (const id of ["text", "sidebar"]) {
-    const { x, y } = await app.call((name) => {
-      const box = document.getElementById(name).getBoundingClientRect();
-      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    }, id);
     await app.run(`void (refused.length = 0)`);
-    for (const type of ["dragEnter", "dragOver", "drop"]) await app.send("Input.dispatchDragEvent", { type, x, y, data });
+    await drop(id, { items: [], files: [path] });
     await app.until(`refused.length > 0`);
     assert.equal(await app.run(`refused.every((effect) => effect === "none")`), true, id);
     await app.wait(300);
     assert.equal(await app.run(`location.origin`), "http://tauri.localhost", id);
     assert.equal(await value(), "My own text.", id);
   }
+});
+
+test("a selected text can be dropped in the frame", async () => {
+  await app.type("One. ");
+  await drop("text", { items: [{ mimeType: "text/plain", data: "Two." }, { mimeType: "text/html", data: "<b>Two.</b>" }], files: [] });
+  await app.until(`document.getElementById("text").value === "One. Two."`);
+  assert.equal(await app.run(`document.getElementById("make").disabled`), false);
 });
 
 test("a text is pasted from anywhere in the window, and a copied file is not", async () => {
