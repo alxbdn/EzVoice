@@ -11,13 +11,13 @@ fn main() -> ezvoice_engine::Result<()> {
     let text = std::env::args().nth(2).unwrap_or_else(|| {
         language
             .pick([
-                "Hello! This is my voice. I can read your texts and your PDFs.",
-                "Bonjour ! Voici ma voix. Je peux lire vos textes et vos PDF.",
-                "¡Hola! Esta es mi voz. Puedo leer tus textos y tus PDF.",
-                "Hallo! Das ist meine Stimme. Ich kann deine Texte und deine PDFs lesen.",
-                "Ciao! Questa è la mia voce. Posso leggere i tuoi testi e i tuoi PDF.",
-                "Olá! Esta é a minha voz. Posso ler os seus textos e os seus PDFs.",
-                "Hallo! Dit is mijn stem. Ik kan je teksten en je pdf's voorlezen.",
+                "Hello! This is my voice. I can read all your texts.",
+                "Bonjour ! Voici ma voix. Je peux lire tous vos textes.",
+                "¡Hola! Esta es mi voz. Puedo leer todos tus textos.",
+                "Hallo! Das ist meine Stimme. Ich kann alle deine Texte lesen.",
+                "Ciao! Questa è la mia voce. Posso leggere qualsiasi testo.",
+                "Olá! Esta é a minha voz. Posso ler todos os seus textos.",
+                "Hallo! Dit is mijn stem. Ik kan al je teksten voorlezen.",
             ])
             .to_string()
     });

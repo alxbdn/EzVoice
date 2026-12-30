@@ -7,8 +7,8 @@ The words EzVoice uses for what goes in, what comes out, and what speaks.
 ### Work
 
 **Source**:
-What the person gives to EzVoice: a file, or a text typed, pasted or dictated in the window. There is one at a time.
-_Avoid_: Document, input
+The text that the person types, pastes or dictates in the window. There is one at a time.
+_Avoid_: Document, file, input
 
 **Extract**:
 The first sentences of a **Source**, 480 characters at most, which is about 30 seconds.

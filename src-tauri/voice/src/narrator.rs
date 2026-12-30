@@ -1,4 +1,4 @@
-use crate::chat::{lines, mend, say};
+use crate::chat::{lines, say};
 use crate::engine::{Speaker, SAMPLE_RATE};
 use crate::guess::Guesser;
 use crate::language::Language;
@@ -38,10 +38,6 @@ pub struct Narrator {
 
 pub fn lines_of_text(text: &str) -> Vec<String> {
     lines(&unwrap_lines(text))
-}
-
-pub fn lines_of_pages(text: &str) -> Vec<String> {
-    mend(text).lines().filter(|line| line.contains(char::is_alphanumeric)).map(String::from).collect()
 }
 
 fn opening(line: &str, room: usize) -> &str {
@@ -157,9 +153,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_page_keeps_its_numbers_and_a_text_loses_its_markup() {
+    fn a_text_loses_its_markup() {
         assert_eq!(lines_of_text("# Titre\n\n- un\n---\nCeci **est**\nla fin."), ["Titre", "un", "Ceci est la fin."]);
-        assert_eq!(lines_of_pages("Chapitre 2\n***\nLe texte."), ["Chapitre 2", "Le texte."]);
     }
 
     fn line(text: &str, language: Language) -> Line {
@@ -251,7 +246,7 @@ mod tests {
                     PARTS[(seed >> 33) as usize % PARTS.len()]
                 })
                 .collect();
-            for line in lines_of_text(&text).iter().chain(&lines_of_pages(&text)) {
+            for line in &lines_of_text(&text) {
                 for language in Language::ALL {
                     say(line, language);
                 }

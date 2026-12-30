@@ -6,7 +6,6 @@ import { byId, calls, openWindow, type } from "./window";
 
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@tauri-apps/api/core", () => ({ invoke, Channel: class { onmessage = null; } }));
-vi.mock("../book-text", () => ({ bookText: vi.fn() }));
 const { Editor } = await import("../editor");
 const { Jobs } = await import("../jobs");
 const { Maker } = await import("../maker");
@@ -26,7 +25,7 @@ function open() {
     stop: vi.fn(() => show("stopped")),
   };
   const settings = { ...readSettings(null), folder: "D:/Sounds" };
-  const editor = new Editor(settings, { changed: () => maker.draw(), replaced: vi.fn() });
+  const editor = new Editor(settings, () => maker.draw());
   const maker: InstanceType<typeof Maker> = new Maker(editor, settings, player, new Jobs(byId("latest-files"), byId("progress")), vi.fn());
   return { heard, maker, player, settings };
 }
@@ -58,7 +57,7 @@ test("a text is heard, then made with the same voices in the chosen folder", asy
   expect(byId("progress").textContent).not.toBe("");
   await vi.waitFor(() => expect(document.querySelector(".job.done")).not.toBeNull());
   expect(byId("progress").textContent).toBe("");
-  expect(calls(invoke, "make_mp3")[0].job).toMatchObject({ words: { text: "Bonjour. Hello." }, voices: { fr: "alex" }, source: null, folder: "D:/Sounds" });
+  expect(calls(invoke, "make_mp3")[0].job).toMatchObject({ words: { text: "Bonjour. Hello." }, voices: { fr: "alex" }, folder: "D:/Sounds" });
 });
 
 test("a second click on the preview stops it", async () => {

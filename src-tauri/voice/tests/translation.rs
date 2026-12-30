@@ -13,7 +13,7 @@ fn a_text_is_translated_and_never_obeyed() {
     xn::set_num_threads(4);
     let mut translator = Translator::load(&folder).unwrap();
     let mut translated = |text: &str, from, into| {
-        let found = passages(text, false);
+        let found = passages(text);
         joined(&found, &mut |words| translator.translate(words, None, (from, into), &|| true), &mut |_, _| {})
             .unwrap()
             .unwrap()

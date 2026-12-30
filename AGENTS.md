@@ -1,6 +1,6 @@
 # EzVoice
 
-Turns a text, Markdown, PDF or EPUB file into an MP3, offline, with Pocket TTS voices.
+Turns a typed, pasted or dictated text into an MP3, offline, with Pocket TTS voices.
 
 ## Code
 
@@ -8,7 +8,6 @@ Turns a text, Markdown, PDF or EPUB file into an MP3, offline, with Pocket TTS v
 - Keep EzVoice local and offline. Only two things touch the network: `npm run voices`, and the downloads of languages and models that the person asks for (`download.rs`). They never send anything about the person or the text.
 - `src-tauri/downloads.json` lists the files that the app can download. When a weight or a voice changes, change `RELEASE` in `scripts/downloads.mjs` and run `npm run downloads`. Never replace a file of a published release: installed apps check its SHA-256.
 - Every visible string has a French and an English text in `src/i18n.ts`.
-- `src/pdf/` and `src/epub/epub-zip.ts` come from EzReader. Change them there first, then copy them here.
 - The weights in `src-tauri/voices/` are too large for git, the voices are not. `npm run voices` downloads the Kyutai models and makes the weights again.
 - Every language uses the full model (`src-tauri/voice/models/full.json`). The voice of a language is ready only when its folder has every file.
 

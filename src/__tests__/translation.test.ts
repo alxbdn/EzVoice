@@ -6,7 +6,6 @@ import { byId, calls, openWindow, type } from "./window";
 
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@tauri-apps/api/core", () => ({ invoke, Channel: class { onmessage = null; } }));
-vi.mock("../book-text", () => ({ bookText: vi.fn() }));
 const { Editor } = await import("../editor");
 const { Jobs } = await import("../jobs");
 const { Maker } = await import("../maker");
@@ -18,10 +17,10 @@ let answers: { asked: Asked; answer: (translated: { text: string; whole: boolean
 function open() {
   openWindow();
   const settings = readSettings(null);
-  const editor: InstanceType<typeof Editor> = new Editor(settings, { changed: () => {
+  const editor: InstanceType<typeof Editor> = new Editor(settings, () => {
     maker.draw();
     translation.draw();
-  }, replaced: vi.fn() });
+  });
   const missing = vi.fn();
   const player = { play: vi.fn(async () => {}), stop: vi.fn() };
   const maker: InstanceType<typeof Maker> = new Maker(editor, settings, player, new Jobs(byId("latest-files"), byId("progress")), vi.fn());
@@ -53,11 +52,11 @@ test("a text is translated in the window, heard, then made in its new language",
   into("German");
   answers[0]!.asked.told.onmessage({ text: "Guten Tag.", share: 0.5 });
   expect(text().value).toBe("Guten Tag.");
-  expect(byId("reading").textContent).toBe("Translating… 50 %");
+  expect(byId("translating").textContent).toBe("Translating… 50 %");
   expect(byId<HTMLButtonElement>("make").disabled).toBe(true);
   answers[0]!.answer({ text: "Guten Tag. Danke.", whole: true });
   await vi.waitFor(() => expect(byId<HTMLButtonElement>("make").disabled).toBe(false));
-  expect([text().value, text().readOnly, byId("reading").hidden]).toEqual(["Guten Tag. Danke.", false, true]);
+  expect([text().value, text().readOnly, byId("translating").hidden]).toEqual(["Guten Tag. Danke.", false, true]);
   byId("preview").click();
   await vi.waitFor(() => expect(player.play).toHaveBeenCalledOnce());
   byId("make").click();
@@ -115,7 +114,7 @@ test("a second click stops the translation and brings the text back", async () =
   answers[0]!.asked.told.onmessage({ text: "Guten Tag.", share: 1 });
   answers[0]!.fail("cancelled");
   await settled();
-  expect([text().value, byId("reading").textContent]).toEqual(["Bonjour.", ""]);
+  expect([text().value, byId("translating").textContent]).toEqual(["Bonjour.", ""]);
 });
 
 test("a job that is removed while its text is translated makes no MP3", async () => {
@@ -140,8 +139,8 @@ test("a failed translation says why and keeps the text", async () => {
   answers[0]!.fail("boom");
   await settled();
   expect(text().value).toBe("Bonjour.");
-  expect(byId("reading").textContent).toContain("boom");
-  expect(byId("reading").classList.contains("failed")).toBe(true);
+  expect(byId("translating").textContent).toContain("boom");
+  expect(byId("translating").classList.contains("failed")).toBe(true);
 });
 
 test("without its model, the button stays in its place and asks for it", () => {

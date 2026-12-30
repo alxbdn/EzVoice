@@ -4,9 +4,9 @@
 
 # EzVoice
 
-**Turn a text, a PDF or a book into an MP3, on Windows.**
+**Turn a text into an MP3, on Windows.**
 
-Write, dictate, paste or drop a text, hear it, then make the MP3. Fourteen voices in seven languages.<br>
+Write, dictate or paste a text, hear it, then make the MP3. Fourteen voices in seven languages.<br>
 Everything runs on your computer: no account, no subscription, no cloud, no telemetry.
 
 [![Platform](https://img.shields.io/badge/platform-Windows-informational?style=flat-square)](#download)
@@ -20,7 +20,7 @@ Everything runs on your computer: no account, no subscription, no cloud, no tele
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/ezvoice-dark.png">
-  <img src=".github/readme/ezvoice-light.png" alt="EzVoice: a text in a dashed frame with the buttons to hear it and to make its MP3, next to the choice of language, voices, speed and folder, and the latest MP3 files" width="560">
+  <img src=".github/readme/ezvoice-light.png" alt="EzVoice: a text in a frame with the buttons to hear it and to make its MP3, next to the choice of language, voices, speed and folder, and the latest MP3 files" width="560">
 </picture>
 
 </div>
@@ -40,13 +40,11 @@ You need Windows 10 or 11 (64-bit) and a processor with AVX2, which most compute
 - **Preview**: hear the start of your own text, 30 seconds at most, before you make the MP3
 - **Dictation**: speak in one of the 25 languages that it knows, and the words are written for you, with their punctuation
 - **Translation**, coming soon: the installer cannot hold its model yet, so its button only says so. If you build the app yourself, you can [add the model](#build-from-source)
-- **Files**: `.txt`, `.md`, `.pdf` and DRM-free `.epub`. Drop one on the window or choose it. Its text opens in the window, where you can change it. You can also write or paste a text
-- **Scanned PDFs**: the text recognition of Windows reads pages that are only pictures
-- **Clean reading of PDFs**: the text is read in the order of the columns, without headers, page numbers and footnotes
+- **Any text that you can copy**: paste it, or write it. EzVoice does not open files. Markdown is read without its symbols
 - **Languages**: EzVoice finds the language of each part of the text, or you choose one
 - **Numbers, dates, times, prices, units and Roman numerals** are read as words, with the rules of each language
 - **Speed**: from 0.5× to 2×, at the same pitch
-- **Name and folder**: EzVoice proposes a name that you can change. The MP3 goes next to its file, or in the folder that you choose
+- **Name and folder**: EzVoice proposes a name that you can change. The MP3 goes in `Music\EzVoice`, or in the folder that you choose
 - **Your files stay as they are**: EzVoice never replaces a file. A second MP3 gets a number after its name
 
 The interface is in English and French, with a light and a dark theme.
@@ -71,7 +69,7 @@ The names are not the names of the people who recorded the voices. Do not use th
 
 - No account, no analytics, no telemetry, and no network connection except the downloads that you ask for: see the [privacy policy](.github/PRIVACY.md)
 - The speech models run on your processor. No text and no sound is sent anywhere
-- The window cannot reach the network, and it cannot open another page. It can only ask for `.txt`, `.md`, `.pdf` and `.epub` files, up to 20 MB for a text and 500 MB for a book
+- The window cannot reach the network, and it cannot open another page. It cannot read a file of your computer
 
 Every push, every pull request and every week, GitHub Actions checks the code:
 
@@ -79,7 +77,7 @@ Every push, every pull request and every week, GitHub Actions checks the code:
 |-------|------|
 | Known vulnerabilities in dependencies (SCA) | `npm audit`, `cargo deny` (RustSec advisories, licenses, sources) |
 | Static analysis (SAST) | CodeQL `security-extended` on TypeScript, Rust and the workflows |
-| Attacks on the running app (DAST) | `npm run e2e`: broken and huge files, refused commands, attempts to reach the network |
+| Attacks on the running app (DAST) | `npm run e2e`: dropped files, refused commands, attempts to reach the network |
 | Supply chain | Dependabot updates, third-party actions pinned to a commit |
 
 To report a vulnerability privately, see [SECURITY.md](.github/SECURITY.md).
@@ -116,7 +114,5 @@ EzVoice is free. If it saves you time, you can [buy me a coffee](https://www.buy
 ## Credits and license
 
 The speech models are [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) by Kyutai, under CC BY 4.0. The voices come from the Unmute Voice Donation Project, the CML-TTS Dataset and Kyutai: [NOTICE.txt](src-tauri/voices/NOTICE.txt) lists the source of each one. The dictation is [Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra) by Moondream, made from Parakeet TDT 0.6B v3 by NVIDIA, under CC BY 4.0: see its [NOTICE.txt](src-tauri/dictation/NOTICE.txt). The translation is [Hy-MT3-1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B) by Tencent, under the Apache License 2.0: see its [NOTICE.txt](src-tauri/translation/NOTICE.txt). The MP3 files are made with [LAME](https://lame.sourceforge.io/) (LGPL).
-
-The PDF and EPUB reading comes from [EzReader](https://github.com/alxbdn/EzReader), a PDF reader and editor that started as a fork of [PDF Rider](https://github.com/pleymor/pdf-rider) by pleymor. PDF rendering uses [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla.
 
 EzVoice is released under the [MIT license](LICENSE).

@@ -1,4 +1,3 @@
-use crate::ocr::keep_loaded;
 use ezvoice_engine::transcriber::HEARD_RATE;
 use std::time::Duration;
 use windows::core::Error;
@@ -8,7 +7,7 @@ use windows::Win32::Media::Audio::{
     AUDCLNT_BUFFERFLAGS_SILENT, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM,
     AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY, WAVEFORMATEX,
 };
-use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_ALL};
+use windows::Win32::System::Com::{CoCreateInstance, CoIncrementMTAUsage, CLSCTX_ALL};
 
 const FLOAT_SAMPLES: u16 = 3;
 const SAMPLE_BYTES: u16 = 4;
@@ -24,6 +23,13 @@ impl Drop for Open {
     fn drop(&mut self) {
         let _ = unsafe { self.client.Stop() };
     }
+}
+
+fn keep_loaded() {
+    static KEPT: std::sync::Once = std::sync::Once::new();
+    KEPT.call_once(|| {
+        let _ = unsafe { CoIncrementMTAUsage() };
+    });
 }
 
 fn message(error: Error) -> String {
