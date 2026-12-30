@@ -45,3 +45,37 @@ test("the sidebar folds, and stays folded", () => {
   byId("fold").click();
   expect(document.body.classList.contains("folded")).toBe(false);
 });
+
+const voice = (name: string) => [...document.querySelectorAll<HTMLButtonElement>("#voices button")].find((button) => button.textContent === name)!;
+const detected = () => [...document.querySelectorAll<HTMLElement>("#voices .detected")].map((row) => row.dataset.language);
+
+test("a voice is one button, which chooses it and lets the person hear it", () => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  const settings = readSettings(null);
+  const on = events();
+  new Panel(settings, on);
+  expect(document.querySelectorAll("#voices button")).toHaveLength(14);
+  expect(document.querySelector("#voices svg")).toBeNull();
+  voice("Brad").click();
+  expect(settings.voices.en).toBe("brad");
+  expect(voice("Brad").getAttribute("aria-checked")).toBe("true");
+  expect(play).toHaveBeenCalledOnce();
+  on.voices.mockReturnValue(true);
+  voice("Ashley").click();
+  expect(settings.voices.en).toBe("ashley");
+  expect(play).toHaveBeenCalledOnce();
+  play.mockRestore();
+});
+
+test("the languages found in the text stand out, unless the person chose one", () => {
+  const settings = readSettings(null);
+  const panel = new Panel(settings, events());
+  expect(detected()).toEqual([]);
+  panel.detect(["en", "fr", "en"]);
+  expect(detected()).toEqual(["fr", "en"]);
+  voice("Brad").click();
+  expect(detected()).toEqual(["fr", "en"]);
+  byId<HTMLSelectElement>("language").value = "en";
+  byId("language").dispatchEvent(new Event("change"));
+  expect(detected()).toEqual([]);
+});

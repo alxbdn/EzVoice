@@ -8,9 +8,12 @@ export type Playing = "loading" | "playing" | "stopped";
 
 const RATE = 24_000;
 const HEAD_START = 0.12;
+const HEARD = 2048;
 
 export class Player {
   private context: AudioContext | null = null;
+  private analyser: AnalyserNode | null = null;
+  private readonly heard = new Float32Array(HEARD);
   private stopCurrent: (() => void) | null = null;
 
   stop(): void {
@@ -19,9 +22,24 @@ export class Player {
     void invoke("stop_preview");
   }
 
+  level(seconds: number): number {
+    if (!this.analyser) return 0;
+    this.analyser.getFloatTimeDomainData(this.heard);
+    return this.heard.subarray(-Math.round(seconds * RATE)).reduce((loudest, sample) => Math.max(loudest, Math.abs(sample)), 0);
+  }
+
+  private output(): { context: AudioContext; analyser: AnalyserNode } {
+    const context = (this.context ??= new AudioContext({ sampleRate: RATE }));
+    if (!this.analyser) {
+      this.analyser = new AnalyserNode(context, { fftSize: HEARD });
+      this.analyser.connect(context.destination);
+    }
+    return { context, analyser: this.analyser };
+  }
+
   async play(preview: Preview, show: (state: Playing) => void): Promise<void> {
     this.stopCurrent?.();
-    const context = (this.context ??= new AudioContext({ sampleRate: RATE }));
+    const { context, analyser } = this.output();
     const parts = new Set<AudioBufferSourceNode>();
     let [next, received, expected] = [0, 0, Infinity];
     let over = false;
@@ -42,7 +60,7 @@ export class Player {
       const buffer = context.createBuffer(1, samples.length, RATE);
       buffer.copyToChannel(samples, 0);
       const part = new AudioBufferSourceNode(context, { buffer });
-      part.connect(context.destination);
+      part.connect(analyser);
       part.onended = () => {
         parts.delete(part);
         finishAtTheEnd();

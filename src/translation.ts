@@ -50,7 +50,7 @@ export class Translation {
     this.button.classList.toggle("running", busy);
     this.button.title = t(busy ? "stopTranslation" : "translateInto");
     this.button.setAttribute("aria-label", this.button.title);
-    this.button.replaceChildren(icon(busy ? "stop" : "translate", 14), t("translate"));
+    this.button.replaceChildren(icon(busy ? "stop" : "translate"), t("translate"));
     if (busy || !this.ready) this.button.removeAttribute("popovertarget");
     else this.button.setAttribute("popovertarget", this.menu.id);
     this.menu.replaceChildren(...this.languages.filter((code) => code !== this.settings.language).map((code) => this.entry(code)));

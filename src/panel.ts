@@ -4,7 +4,7 @@ import { languageName, t } from "./i18n";
 import { icon } from "./icons";
 import { asLanguage, type Language, LANGUAGES, saveSettings, type Settings, VOICES, voiceName } from "./settings";
 
-export interface PanelEvents { voices: () => void; language: () => void; speed: () => void; folder: () => void; sample: () => void }
+export interface PanelEvents { voices: () => boolean; language: () => void; speed: () => void; folder: () => void; sample: () => void }
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -14,6 +14,7 @@ export class Panel {
   private readonly fold = byId<HTMLButtonElement>("fold");
   private readonly sample = new Audio();
   private installed: readonly Language[] = LANGUAGES;
+  private detected: readonly Language[] = [];
 
   constructor(private readonly settings: Settings, private readonly on: PanelEvents) {
     this.language.addEventListener("change", () => {
@@ -54,12 +55,17 @@ export class Panel {
     this.drawVoices();
   }
 
+  detect(languages: readonly Language[]): void {
+    this.detected = languages;
+    this.drawDetected();
+  }
+
   private pick(language: Language, voice: string): void {
-    this.stopSample();
     this.settings.voices[language] = voice;
     saveSettings(this.settings);
     this.drawVoices();
-    this.on.voices();
+    if (this.on.voices()) this.stopSample();
+    else this.hear(voice);
   }
 
   stopSample(): void {
@@ -71,7 +77,7 @@ export class Panel {
     this.on.sample();
     this.sample.src = `/samples/${voice}.mp3`;
     this.sample.playbackRate = this.sample.defaultPlaybackRate = this.settings.speed;
-    void this.sample.play();
+    this.sample.play().catch(() => {});
   }
 
   private drawFold(): void {
@@ -114,23 +120,29 @@ export class Panel {
       group.setAttribute("role", "radiogroup");
       group.setAttribute("aria-label", t("voicesOf", { language: languageName(of) }));
       const row = el("div", "speaker", {}, group);
+      row.dataset.language = of;
       if (shown.length > 1) row.prepend(el("span", "of", { textContent: languageName(of) }));
       return row;
     }));
+    this.drawDetected();
+  }
+
+  private drawDetected(): void {
+    for (const row of document.querySelectorAll<HTMLElement>("#voices .speaker")) {
+      const found = !this.settings.language && this.detected.includes(row.dataset.language as Language);
+      row.classList.toggle("detected", found);
+      row.querySelector("[role=radiogroup]")!.setAttribute("aria-description", found ? t("detected") : "");
+      const name = row.querySelector<HTMLElement>(".of");
+      if (name) name.title = found ? t("detected") : "";
+    }
   }
 
   private voiceButton(of: Language, voice: string): HTMLElement {
     const name = voiceName(voice);
-    const on = this.settings.voices[of] === voice;
-    const pick = el("button", "pick", { type: "button", textContent: name });
+    const pick = el("button", "choice", { type: "button", textContent: name, title: t("hear", { name }) });
     pick.setAttribute("role", "radio");
-    pick.setAttribute("aria-checked", String(on));
+    pick.setAttribute("aria-checked", String(this.settings.voices[of] === voice));
     pick.addEventListener("click", () => this.pick(of, voice));
-    const listen = el("button", "hear", { type: "button", title: t("hear", { name }) }, icon("hear", 14));
-    listen.setAttribute("aria-label", listen.title);
-    listen.addEventListener("click", () => this.hear(voice));
-    const box = el("div", "choice", {}, pick, listen);
-    box.classList.toggle("on", on);
-    return box;
+    return pick;
   }
 }

@@ -32,10 +32,10 @@ const editor: Editor = new Editor(settings, () => {
   maker.draw();
   translation.draw();
 });
-const maker: Maker = new Maker(editor, settings, player, new Jobs(byId("latest-files"), byId("progress")), () => panel.stopSample());
+const maker: Maker = new Maker(editor, settings, player, new Jobs(byId("latest-files"), byId("progress")), () => panel.stopSample(), (languages) => panel.detect(languages));
 const translation: Translation = new Translation(editor, settings, () => player.stop(), () => downloads.open("translation"));
 const panel: Panel = new Panel(settings, {
-  voices: () => maker.replay(),
+  voices: () => maker.replay() || dictation.state !== "idle",
   language: () => {
     player.stop();
     editor.forgetTranslation();
