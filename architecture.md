@@ -28,7 +28,7 @@ flowchart LR
 ## Interface (`src/`)
 
 - Plain TypeScript (strict mode), no framework, bundled by Vite.
-- `main.ts` joins the parts of the window. `editor.ts` (`Editor`) holds the one source: the text typed, pasted or dictated, and the proposal of the back end for it. `maker.ts` (`Maker`) plays the preview, starts the MP3 and says where it goes. `panel.ts` (`Panel`) is the sidebar with the language, the voices, the speed and the folder.
+- `main.ts` joins the parts of the window. `editor.ts` (`Editor`) holds the one source: the text typed, pasted or dictated, and the proposal of the back end for it. `maker.ts` (`Maker`) plays the preview, starts the MP3 and says where it goes. `panel.ts` (`Panel`) is the sidebar with the language, the voices, the speed and the folder. It fills in red the voices of the languages found in the text.
 - `dictation.ts` (`Dictation`) starts and stops the microphone, and gives the words to the editor. Each dictation has a number, so words that come late from a forgotten dictation are ignored.
 - `translation.ts` (`Translation`) holds the Translate button, its menu and the switch between the original and the translation. The editor keeps both texts and gives the shown one to the preview and the MP3. A change in the original forgets the translation. `translate.ts` calls the back end.
 - `player.ts` (`Player`) plays one preview at a time, while the back end still makes the sound. `jobs.ts` (`Jobs`) runs the jobs one after the other, and shows their progress and the two latest MP3 files. `settings.ts` keeps the choices of the sidebar in `localStorage`. `i18n.ts` holds every string in English and French.

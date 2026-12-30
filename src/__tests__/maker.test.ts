@@ -15,6 +15,7 @@ const LINES = [{ text: "Bonjour.", language: "fr" }, { text: "Hello.", language:
 function open() {
   openWindow();
   const heard: Preview[] = [];
+  const found = vi.fn();
   let show = (_: Playing) => {};
   const player = {
     play: async (preview: Preview, onState: (state: Playing) => void) => {
@@ -26,8 +27,8 @@ function open() {
   };
   const settings = { ...readSettings(null), folder: "D:/Sounds" };
   const editor = new Editor(settings, () => maker.draw());
-  const maker: InstanceType<typeof Maker> = new Maker(editor, settings, player, new Jobs(byId("latest-files"), byId("progress")), vi.fn());
-  return { heard, maker, player, settings };
+  const maker: InstanceType<typeof Maker> = new Maker(editor, settings, player, new Jobs(byId("latest-files"), byId("progress")), vi.fn(), found);
+  return { found, heard, maker, player, settings };
 }
 
 let made = 0;
@@ -47,6 +48,8 @@ test("a text is heard, then made with the same voices in the chosen folder", asy
   type("Bonjour. Hello.");
   byId("preview").click();
   await vi.waitFor(() => expect(heard).toHaveLength(1));
+  expect(document.querySelector("#preview .wave")).not.toBeNull();
+  expect(document.querySelector("#preview svg")).toBeNull();
   expect(heard[0]).toMatchObject({ lines: LINES, voices: { fr: "amelie", en: "ashley" }, speed: 1 });
   settings.voices.fr = "alex";
   maker.replay();
@@ -54,6 +57,7 @@ test("a text is heard, then made with the same voices in the chosen folder", asy
   expect(calls(invoke, "make_mp3")).toEqual([]);
   byId("make").click();
   expect(player.stop).toHaveBeenCalled();
+  expect(document.querySelector("#preview .wave")).toBeNull();
   expect(byId("progress").textContent).not.toBe("");
   await vi.waitFor(() => expect(document.querySelector(".job.done")).not.toBeNull());
   expect(byId("progress").textContent).toBe("");
@@ -95,4 +99,12 @@ test("only the two latest MP3 files stay, the newest first", async () => {
   for (let click = 0; click < 3; click++) byId("make").click();
   await vi.waitFor(() => expect(made).toBe(3));
   await vi.waitFor(() => expect([...document.querySelectorAll("#latest-files li")].map((row) => row.textContent!.split(" ")[0])).toEqual(["3.mp3", "2.mp3"]));
+});
+
+test("the languages found in the text are told, and forgotten with the text", async () => {
+  const { found } = open();
+  type("Bonjour. Hello.");
+  await vi.waitFor(() => expect(found).toHaveBeenLastCalledWith(["fr", "en"]));
+  type("");
+  expect(found).toHaveBeenLastCalledWith([]);
 });
