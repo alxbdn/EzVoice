@@ -74,20 +74,17 @@ fn add_words(passages: &mut Vec<Passage>, text: &str) {
     add(passages, rest);
 }
 
-pub fn passages(text: &str, pages: bool) -> Vec<Passage> {
-    let mended = mend(text);
-    let text = if pages { mended } else { unwrap_lines(&mended) };
+pub fn passages(text: &str) -> Vec<Passage> {
+    let text = unwrap_lines(&mend(text));
     let mut passages = Vec::new();
     let mut in_code = false;
     for (number, line) in text.lines().enumerate() {
         if number > 0 {
             add(&mut passages, "\n");
         }
-        let fence = !pages && ["```", "~~~"].iter().any(|mark| line.trim_start().starts_with(mark));
+        let fence = ["```", "~~~"].iter().any(|mark| line.trim_start().starts_with(mark));
         if fence || in_code {
             add(&mut passages, line);
-        } else if pages {
-            add_words(&mut passages, line);
         } else if line.trim_start().starts_with('|') {
             for cell in line.split_inclusive('|') {
                 let words = cell.strip_suffix('|').unwrap_or(cell);
@@ -143,8 +140,8 @@ pub fn joined(
 mod tests {
     use super::*;
 
-    fn shouted(text: &str, pages: bool) -> String {
-        joined(&passages(text, pages), &mut |words| Ok(Some(words.to_uppercase())), &mut |_, _| {}).unwrap().unwrap()
+    fn shouted(text: &str) -> String {
+        joined(&passages(text), &mut |words| Ok(Some(words.to_uppercase())), &mut |_, _| {}).unwrap().unwrap()
     }
 
     #[test]
@@ -152,49 +149,43 @@ mod tests {
         let text = "# Titre\n\n1. un\n- [x] deux\n> cité\n\n| nom | 12 |\n|---|---|\n\n```\nlet code = 1;\n```\n  fin";
         let expected =
             "# TITRE\n\n1. UN\n- [x] DEUX\n> CITÉ\n\n| NOM | 12 |\n|---|---|\n\n```\nlet code = 1;\n```\n  FIN";
-        assert_eq!(shouted(text, false), expected);
+        assert_eq!(shouted(text), expected);
     }
 
     #[test]
     fn a_line_cut_by_hand_is_translated_in_one_go() {
-        assert_eq!(passages("Une phrase\ncoupée.", false), [Passage::Words("Une phrase coupée.".into())]);
-        assert_eq!(passages("12 345,50\n***", false), [Passage::Kept("12 345,50\n***".into())]);
-        assert!(passages("", false).is_empty());
-    }
-
-    #[test]
-    fn the_lines_of_a_page_have_no_markup() {
-        assert_eq!(passages("- Oui.\n```", true)[0], Passage::Words("- Oui.".into()));
-        assert_eq!(shouted("- Oui.\nNon.", true), "- OUI.\nNON.");
+        assert_eq!(passages("Une phrase\ncoupée."), [Passage::Words("Une phrase coupée.".into())]);
+        assert_eq!(passages("12 345,50\n***"), [Passage::Kept("12 345,50\n***".into())]);
+        assert!(passages("").is_empty());
     }
 
     #[test]
     fn a_long_line_is_cut_between_its_sentences() {
         let sentence = "Le dossier de M. Dupont et de Mme. Durand est complet depuis hier. ";
         let text = sentence.repeat(12);
-        let found = passages(text.trim(), false);
+        let found = passages(text.trim());
         let words: Vec<&str> = found.iter().filter_map(Passage::words).collect();
         assert!(words.len() > 2);
         assert!(words.iter().all(|words| words.chars().count() <= LONGEST_PASSAGE && words.ends_with("hier.")));
         assert_eq!(found.iter().map(Passage::text).collect::<String>(), text.trim());
         let endless = "é".repeat(LONGEST_PASSAGE * 2);
-        assert_eq!(passages(&endless, false).iter().filter_map(Passage::words).count(), 2);
+        assert_eq!(passages(&endless).iter().filter_map(Passage::words).count(), 2);
     }
 
     #[test]
     fn the_opening_is_made_of_whole_passages() {
         let line = "Une phrase assez longue pour remplir un peu la page du livre. ";
         let text = [line.repeat(3), line.repeat(3), line.repeat(3)].join("\n");
-        let all = passages(&text, false);
+        let all = passages(&text);
         let first = opening(&all);
         assert_eq!(first.iter().filter_map(Passage::words).count(), 2);
         assert_eq!(first[0], all[0]);
-        assert_eq!(opening(&passages("Un.\nDeux.", false)).len(), 3);
+        assert_eq!(opening(&passages("Un.\nDeux.")).len(), 3);
     }
 
     #[test]
     fn a_stop_gives_no_text_and_an_empty_answer_keeps_the_source() {
-        let passages = passages("Un.\nDeux.", false);
+        let passages = passages("Un.\nDeux.");
         let mut left = 1;
         let stopped = joined(
             &passages,

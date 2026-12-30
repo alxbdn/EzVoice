@@ -79,15 +79,6 @@ test("a long text is translated with its MP3, and a stop leaves no file", async 
   assert.match(await value(), /porto/i);
 });
 
-test("a dropped file ends the translation, and the typed text comes back", async () => {
-  await side(0);
-  await into("Dutch");
-  await app.drop([app.file("notes.txt", "Another text.")]);
-  await app.until(`document.getElementById("text").value === "Another text."`);
-  await app.click("close-file");
-  assert.equal(await value(), SENTENCE);
-});
-
 test("the voices and the translation stay under 4 GB together", () => {
   const used = Math.round(memory());
   console.log(`memory ${used} MB`);

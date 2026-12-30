@@ -4,7 +4,7 @@ Thanks for your interest! Bug reports, ideas and pull requests are all welcome.
 
 ## Report a bug or suggest an idea
 
-Open an [issue](https://github.com/alxbdn/EzVoice/issues). For a word that is read wrongly, copy the sentence and say which language and voice you used. A sample file helps a lot.
+Open an [issue](https://github.com/alxbdn/EzVoice/issues). For a word that is read wrongly, copy the sentence and say which language and voice you used.
 
 For a **security problem**, do not open an issue: follow [SECURITY.md](SECURITY.md).
 
@@ -55,7 +55,7 @@ A pull request is merged once the tests and the security checks pass.
 
 - **Rust**: `rustfmt` and Clippy, with every warning as an error. **TypeScript**: `strict` mode, two-space indent, double quotes, semicolons.
 - Keep functions small and named after what they do for the user. Use the words of [GLOSSARY.md](../GLOSSARY.md).
-- The interface follows the sober design of [EzReader](https://github.com/alxbdn/EzReader): no decoration that does not help the user.
+- The interface is sober: no decoration that does not help the user.
 - Add each new string in English and French in `src/i18n.ts`.
 - No telemetry and no network calls: EzVoice works entirely offline.
 

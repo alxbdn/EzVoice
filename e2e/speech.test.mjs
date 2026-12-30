@@ -111,7 +111,7 @@ test("strange texts end with a sound or a reason", async () => {
     hidden: "\u200b\u200e\u0000a\ufeff", lines: "\n".repeat(5_000) + "End.", chinese: "你好，世界。", tags: "<script>alert(1)</script> <speak>hi</speak>",
   };
   for (const [name, text] of Object.entries(strange)) {
-    const { ok, error } = await app.invoke("propose", { words: { text, pages: false, language: null, first: "en" } });
+    const { ok, error } = await app.invoke("propose", { words: { text, language: null, first: "en" } });
     assert.ok(error || ok, name);
     if (error) continue;
     await app.type(text);

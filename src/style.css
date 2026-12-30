@@ -29,29 +29,22 @@ main { height: 100%; display: grid; gap: 16px; padding: 16px; grid-template: "sh
 .line-icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 #sheet {
   grid-area: sheet; min-width: 0;
-  min-height: 0; position: relative; display: flex; flex-direction: column; border: 1px dashed var(--ring); border-radius: 12px;
+  min-height: 0; position: relative; display: flex; flex-direction: column; border: 1px solid var(--input); border-radius: 12px;
   background: radial-gradient(circle, var(--viewer-dot) 1px, transparent 1.6px) 0 0 / 22px 22px var(--viewer);
   transition: border-color 0.12s, box-shadow 0.12s;
 }
-#sheet:focus-within { border-color: var(--foreground); }
-.over #sheet { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+#sheet:focus-within { border-color: var(--ring); box-shadow: var(--focus-halo); }
 .head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 0; }
 .head:not(:has(> :not([hidden]))) { display: none; }
 #sides { flex: none; margin-left: auto; padding: 1px; border: 1px solid var(--border); background: var(--background); }
 .side { height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--muted-foreground); font: inherit; font-weight: 500; }
 .side:hover { color: var(--foreground); }
 .side[aria-checked="true"] { background: var(--primary); color: var(--primary-foreground); }
-#file { min-width: 0; display: flex; align-items: center; padding-left: 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); font-weight: 500; }
-#file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#file .icon-btn { width: 28px; height: 28px; }
 #text {
   flex: 1; min-height: 0; width: 100%; padding: 16px; border: 0; border-radius: 12px; outline: none; resize: none; scrollbar-width: thin;
   background: none; color: var(--foreground); font: inherit; font-size: 14px; line-height: 1.6; user-select: text;
 }
 #text::placeholder { color: var(--muted-foreground); }
-#invite { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; }
-#invite .line-icon { color: var(--muted-foreground); }
-#invite h1 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
 .actions { display: flex; flex: none; }
 .state { font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .state.failed, .failed .state, #destination.failed { color: var(--destructive); }

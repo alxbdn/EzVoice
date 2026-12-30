@@ -14,7 +14,7 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Drop a PDF…
+        1. Paste this text…
         2. Listen at 0:12…
   - type: dropdown
     id: language
@@ -36,5 +36,5 @@ body:
   - type: textarea
     id: files
     attributes:
-      label: Sample file or MP3
-      description: A file that shows the problem helps a lot. Do not attach anything confidential.
+      label: Text or MP3
+      description: A text or an MP3 that shows the problem helps a lot. Do not attach anything confidential.

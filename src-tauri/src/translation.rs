@@ -172,7 +172,7 @@ mod tests {
         let translations = Translations::default();
         known(&translations, "Oui.", "Ja.");
         let told = RefCell::new(String::new());
-        let found = passages("# Oui.\n\nGuten Tag.", false);
+        let found = passages("# Oui.\n\nGuten Tag.");
         let languages = [Language::French, Language::German];
         let text = translations.run(1, Path::new(NOWHERE), &found, &languages, Language::German, &|news| {
             told.borrow_mut().push_str(&news.text)
@@ -186,7 +186,7 @@ mod tests {
         let translations = Translations::default();
         known(&translations, "Oui.", "Ja.");
         let run = |id| {
-            let found = passages("Oui.", false);
+            let found = passages("Oui.");
             translations.run(id, Path::new(NOWHERE), &found, &[Language::French], Language::German, &|_| {})
         };
         translations.stop(7);
@@ -198,7 +198,7 @@ mod tests {
     #[test]
     fn a_missing_model_is_an_error() {
         let translations = Translations::default();
-        let found = passages("Oui.", false);
+        let found = passages("Oui.");
         let text = translations.run(1, Path::new(NOWHERE), &found, &[Language::French], Language::German, &|_| {});
         assert!(text.is_err());
     }

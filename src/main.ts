@@ -1,6 +1,4 @@
 import { invoke } from "@tauri-apps/api/core";
-import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { open } from "@tauri-apps/plugin-dialog";
 import { Dictation } from "./dictation";
 import { Downloads } from "./downloads";
 import { Editor } from "./editor";
@@ -28,18 +26,12 @@ for (const el of document.querySelectorAll<HTMLElement>("[data-title]")) {
   el.setAttribute("aria-label", el.title);
 }
 text.setAttribute("aria-label", t("textHint"));
-byId("choose").append(icon("attach"));
-byId("close-file").append(icon("x", 14));
 dictate.append(icon("microphone"));
 
-const editor: Editor = new Editor(settings, { changed: () => {
+const editor: Editor = new Editor(settings, () => {
   maker.draw();
   translation.draw();
-}, replaced: () => {
-  player.stop();
-  dictation.forget();
-  maker.forgetName();
-} });
+});
 const maker: Maker = new Maker(editor, settings, player, new Jobs(byId("latest-files"), byId("progress")), () => panel.stopSample());
 const translation: Translation = new Translation(editor, settings, () => player.stop(), () => downloads.open("translation"));
 const panel: Panel = new Panel(settings, {
@@ -99,10 +91,6 @@ document.addEventListener("keydown", (event) => {
   event.preventDefault();
   if (!event.repeat) toggleDictation();
 });
-byId("choose").addEventListener("click", async () => {
-  const chosen = await open({ multiple: false, filters: [{ name: t("files"), extensions: ["txt", "md", "pdf", "epub"] }] });
-  if (chosen) void editor.open([chosen]);
-});
 document.addEventListener("paste", (event) => {
   const pasted = event.clipboardData?.getData("text/plain") ?? "";
   if (event.target === text || !pasted.trim()) return;
@@ -112,9 +100,10 @@ document.addEventListener("paste", (event) => {
 });
 document.addEventListener("contextmenu", (event) => { if (event.target !== text) event.preventDefault(); });
 
-void getCurrentWebview().onDragDropEvent(({ payload }) => {
-  document.body.classList.toggle("over", payload.type === "enter" || payload.type === "over");
-  if (payload.type === "drop") void editor.open(payload.paths);
+for (const moment of ["dragenter", "dragover", "drop"] as const) document.addEventListener(moment, (event) => {
+  if (!event.dataTransfer?.types.includes("Files")) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "none";
 });
 
 editor.focus();
@@ -130,4 +119,3 @@ async function refresh(): Promise<void> {
 
 void refresh();
 void downloads.show();
-void invoke<string[]>("files_given").then((paths) => editor.open(paths));

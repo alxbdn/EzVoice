@@ -4,7 +4,6 @@ mod dictation;
 mod download;
 mod microphone;
 mod mp3;
-mod ocr;
 mod stretch;
 mod translation;
 
@@ -12,18 +11,13 @@ use dictation::{Dictations, Heard};
 use download::{Downloads, Models, Offer};
 use ezvoice_engine::engine::SAMPLE_RATE;
 use ezvoice_engine::language::Language;
-use ezvoice_engine::narrator::{
-    extract, likely_seconds, lines_of_pages, lines_of_text, start_of, Extract, Line, Narrator, Voices,
-};
+use ezvoice_engine::narrator::{extract, likely_seconds, lines_of_text, start_of, Extract, Line, Narrator, Voices};
 use ezvoice_engine::pack::Pack;
-use ezvoice_engine::source::decode;
 use ezvoice_engine::transcriber::is_ready;
 use ezvoice_engine::translation::passages::{opening, passages, Passage};
 use ezvoice_engine::translation::translator;
 use mp3::Encoder;
 use serde::{Deserialize, Serialize};
-use std::fs::File;
-use std::io::Read;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -34,8 +28,6 @@ use tauri::{AppHandle, Manager, State};
 use translation::{Told, Translation, Translations};
 
 const MOST_THREADS: usize = 4;
-const LARGEST_TEXT: u64 = 20 * 1024 * 1024;
-const LARGEST_BOOK: u64 = 500 * 1024 * 1024;
 const SPEEDS: std::ops::RangeInclusive<f32> = 0.5..=2.0;
 
 type Outcome<T> = Result<T, String>;
@@ -54,7 +46,6 @@ struct Studio {
 #[derive(Deserialize)]
 struct Words {
     text: String,
-    pages: bool,
     language: Option<Language>,
     first: Language,
 }
@@ -62,7 +53,6 @@ struct Words {
 #[derive(Deserialize)]
 struct Place {
     name: Option<String>,
-    source: Option<PathBuf>,
     folder: Option<PathBuf>,
 }
 
@@ -99,54 +89,6 @@ struct Made {
     path: PathBuf,
     name: String,
     seconds: f32,
-}
-
-fn has_ending(path: &Path, endings: &[&str]) -> bool {
-    path.extension().is_some_and(|end| endings.iter().any(|known| end.eq_ignore_ascii_case(known)))
-}
-
-fn read_file(path: &Path, endings: &[&str], largest: u64) -> Outcome<Vec<u8>> {
-    if !has_ending(path, endings) {
-        return Err("unknown-file".into());
-    }
-    let mut content = Vec::new();
-    let file = File::open(path).map_err(|_| "cannot-read")?;
-    if file.metadata().map_err(|_| "cannot-read")?.len() > largest {
-        return Err("too-large".into());
-    }
-    file.take(largest + 1).read_to_end(&mut content).map_err(|_| "cannot-read")?;
-    if content.len() as u64 > largest {
-        return Err("too-large".into());
-    }
-    Ok(content)
-}
-
-#[tauri::command]
-fn files_given() -> Vec<PathBuf> {
-    std::env::args_os().skip(1).map(PathBuf::from).filter(|path| path.is_file()).collect()
-}
-
-#[tauri::command(async)]
-fn read_text(path: PathBuf) -> Outcome<String> {
-    decode(&read_file(&path, &["txt", "md"], LARGEST_TEXT)?).ok_or_else(|| "unknown-file".into())
-}
-
-#[tauri::command(async)]
-fn read_book(path: PathBuf) -> Outcome<Response> {
-    read_file(&path, &["pdf", "epub"], LARGEST_BOOK).map(Response::new)
-}
-
-#[tauri::command(async)]
-fn ocr_languages() -> Outcome<Vec<ocr::Installed>> {
-    ocr::languages()
-}
-
-#[tauri::command(async)]
-fn ocr_image(data: String, language: String) -> Outcome<ocr::Page> {
-    use base64::Engine;
-    let encoded = data.split_once(',').map_or(data.as_str(), |(_, encoded)| encoded);
-    let picture = base64::engine::general_purpose::STANDARD.decode(encoded).map_err(|error| error.to_string())?;
-    ocr::read(&picture, &language)
 }
 
 fn models(app: &AppHandle) -> Outcome<Models> {
@@ -195,20 +137,11 @@ fn languages(app: AppHandle) -> Outcome<Vec<Language>> {
 }
 
 fn place_for(app: &AppHandle, place: &Place, text: &str) -> Outcome<PathBuf> {
-    let source = place.source.as_deref();
-    let name = place
-        .name
-        .as_deref()
-        .and_then(mp3::chosen_name)
-        .or_else(|| source?.file_stem().map(|stem| stem.to_string_lossy().into()))
-        .unwrap_or_else(|| mp3::name_from(text));
+    let name = place.name.as_deref().and_then(mp3::chosen_name).unwrap_or_else(|| mp3::name_from(text));
     if let Some(folder) = &place.folder {
         if !folder.is_absolute() || !folder.is_dir() {
             return Err("no-folder".into());
         }
-        return Ok(mp3::free_place(folder, &name));
-    }
-    if let Some(folder) = source.and_then(Path::parent) {
         return Ok(mp3::free_place(folder, &name));
     }
     let folder = app.path().audio_dir().map_err(|_| "cannot-write")?.join("EzVoice");
@@ -236,7 +169,7 @@ fn narrator(app: &AppHandle, studio: &Studio) -> Outcome<Arc<Narrator>> {
 }
 
 fn texts_of(words: &Words) -> Outcome<Vec<String>> {
-    let texts = if words.pages { lines_of_pages(&words.text) } else { lines_of_text(&words.text) };
+    let texts = lines_of_text(&words.text);
     if texts.is_empty() {
         return Err("no-text".into());
     }
@@ -364,7 +297,7 @@ fn translate(
     whole: bool,
     told: Channel<Told>,
 ) -> Outcome<Translation> {
-    let all = passages(&words.text, words.pages);
+    let all = passages(&words.text);
     let wanted = if whole { &all } else { opening(&all) };
     let texts = wanted.iter().filter_map(Passage::words).map(String::from).collect();
     let lines = narrator(&app, &studio)?.lines(texts, words.language, words.first);
@@ -454,15 +387,10 @@ fn main() {
         .plugin(border())
         .manage(Studio::default())
         .invoke_handler(tauri::generate_handler![
-            files_given,
             downloads,
             download,
             stop_download,
             languages,
-            read_text,
-            read_book,
-            ocr_languages,
-            ocr_image,
             destination,
             propose,
             preview,
@@ -499,15 +427,5 @@ mod tests {
         ] {
             assert!(!stays(url), "{url}");
         }
-    }
-
-    #[test]
-    fn a_file_is_read_up_to_its_limit() {
-        let path = std::env::temp_dir().join(format!("ezvoice-limit-{}.txt", std::process::id()));
-        std::fs::write(&path, "12345").unwrap();
-        assert_eq!(read_file(&path, &["txt"], 5).unwrap(), b"12345");
-        assert_eq!(read_file(&path, &["txt"], 4).unwrap_err(), "too-large");
-        assert_eq!(read_file(&path, &["pdf"], 5).unwrap_err(), "unknown-file");
-        std::fs::remove_file(path).unwrap();
     }
 }

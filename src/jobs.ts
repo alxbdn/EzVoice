@@ -6,8 +6,8 @@ import type { Language } from "./settings";
 import { translate } from "./translate";
 
 export interface Made { path: string; name: string; seconds: number }
-export interface Words { text: string; pages: boolean; language: Language | null; first: Language }
-export interface Job { words: Words; into: Language | null; name: string | null; source: string | null; folder: string | null; voices: Record<Language, string>; speed: number }
+export interface Words { text: string; language: Language | null; first: Language }
+export interface Job { words: Words; into: Language | null; name: string | null; folder: string | null; voices: Record<Language, string>; speed: number }
 
 const LATEST = 2;
 

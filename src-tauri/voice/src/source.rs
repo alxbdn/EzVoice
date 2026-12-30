@@ -1,32 +1,3 @@
-pub fn decode(bytes: &[u8]) -> Option<String> {
-    if let Some(rest) = bytes.strip_prefix(&[0xFF, 0xFE]) {
-        let units: Vec<u16> = rest.as_chunks().0.iter().map(|pair| u16::from_le_bytes(*pair)).collect();
-        return String::from_utf16(&units).ok();
-    }
-    let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
-    if bytes.contains(&0) {
-        return None;
-    }
-    Some(std::str::from_utf8(bytes).map_or_else(|_| western(bytes), String::from))
-}
-
-fn western(bytes: &[u8]) -> String {
-    bytes
-        .iter()
-        .map(|&byte| match byte {
-            0x80 => '€',
-            0x85 => '…',
-            0x8C => 'Œ',
-            0x91 | 0x92 => '\'',
-            0x93 | 0x94 => '"',
-            0x95 => '•',
-            0x96 | 0x97 => '–',
-            0x9C => 'œ',
-            _ => char::from(byte),
-        })
-        .collect()
-}
-
 pub fn unwrap_lines(text: &str) -> String {
     let mut joined = String::with_capacity(text.len());
     let mut in_code = false;
@@ -50,15 +21,6 @@ pub fn unwrap_lines(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn reads_the_usual_text_files() {
-        assert_eq!(decode("é".as_bytes()).unwrap(), "é");
-        assert_eq!(decode(b"\xEF\xBB\xBFok").unwrap(), "ok");
-        assert_eq!(decode(b"\xFF\xFEo\0k\0").unwrap(), "ok");
-        assert_eq!(decode(b"d\xE9j\xE0, l\x92\x9Cuf").unwrap(), "déjà, l'œuf");
-        assert!(decode(b"PK\x03\x04\0\0").is_none());
-    }
 
     #[test]
     fn joins_a_sentence_cut_over_two_lines() {
