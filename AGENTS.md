@@ -19,6 +19,9 @@ Turns a typed, pasted or dictated text into an MP3, offline, with Pocket TTS voi
 ## Workflow
 
 - Write commits, PR titles, PR descriptions, branch names and docs in English.
+- Never commit or push credentials (tokens, passwords, private keys, `.env` files) or personal data (a private email address, a phone number, a postal address). This repository is public. The rule covers files, commit and squash messages, tags, PRs, issues, comments, logs and screenshots.
+- Before each commit, push and merge, read the diff and the message for them. Take the `Signed-off-by` address from `git config user.email`, never from your context, and make sure that it is a GitHub noreply address.
+- If a secret or a personal address gets out, tell Alex at once. A new commit does not remove it from the history, and an exposed credential must be revoked.
 - Branch from `origin/main`, include an automated regression test, and open one focused PR per change.
 - Never put Claude session links or `Claude-Session:` lines in commits, PRs, issues or comments.
 - Sign commits with `git commit -s` and end each commit message with the trailer of the agent that wrote it. The email picks the avatar on GitHub; the name can be your short model name:
