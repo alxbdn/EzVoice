@@ -25,11 +25,13 @@ export async function openApp({ env = {}, offers = null } = {}) {
   const folder = mkdtempSync(join(tmpdir(), "ezvoice-e2e-"));
   if (offers) writeFileSync(join(folder, "downloads.json"), JSON.stringify(offers));
   const at = port++;
+  const debugging = `--remote-debugging-port=${at} --mute-audio --lang=en-US`;
   const child = spawn(EXE, [], {
     stdio: "ignore",
     env: {
       ...process.env, ...env, WEBVIEW2_USER_DATA_FOLDER: join(folder, "webview"), EZVOICE_DOWNLOADS: folder,
-      EZVOICE_BROWSER_ARGUMENTS: `--autoplay-policy=no-user-gesture-required --remote-debugging-port=${at} --mute-audio --lang=en-US`,
+      EZVOICE_BROWSER_ARGUMENTS: `--autoplay-policy=no-user-gesture-required ${debugging}`,
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: debugging,
     },
   });
   const debugged = await pageOf(at).catch((error) => {

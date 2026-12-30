@@ -1,0 +1,56 @@
+name: Check a package
+
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: light, offline or portable
+        required: true
+        type: string
+      models:
+        description: The folders of models that the package must have, with a space between them
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Install and open
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-${{ inputs.package }}
+          path: packages
+
+      - name: Install or extract
+        shell: pwsh
+        run: |
+          foreach ($file in Get-ChildItem packages) {
+            if ($file.Extension -eq '.exe') {
+              $setup = Start-Process $file.FullName -ArgumentList '/S', "/D=$env:RUNNER_TEMP\EzVoice" -Wait -PassThru
+              if ($setup.ExitCode -ne 0) { throw "$($file.Name) stopped with $($setup.ExitCode)" }
+            } else {
+              7z x -y "-o$env:RUNNER_TEMP" $file.FullName
+              if ($LASTEXITCODE -ne 0) { throw "$($file.Name) cannot be extracted" }
+            }
+          }
+          Get-ChildItem "$env:RUNNER_TEMP\EzVoice"
+
+      - name: Compare the files, and ask the app what it sees
+        shell: bash
+        env:
+          EZVOICE_MODELS: ${{ inputs.models }}
+        run: EZVOICE_EXE="$RUNNER_TEMP/EzVoice/EzVoice.exe" npm run e2e:packages
+        timeout-minutes: 10

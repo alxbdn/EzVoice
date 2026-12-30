@@ -5,7 +5,7 @@ Turns a typed, pasted or dictated text into an MP3, offline, with Pocket TTS voi
 ## Code
 
 - Omit code comments in every language; use clear names, and put rationale in PR descriptions or `docs/`. Keep only tool-required directives and pinned action labels (`@<sha> # v1.2.3`).
-- Keep EzVoice local and offline. Only two things touch the network: `npm run voices`, and the downloads of languages and models that the person asks for (`download.rs`). They never send anything about the person or the text.
+- Keep EzVoice local and offline. Only three things touch the network: `npm run voices`, `npm run models`, and the downloads of languages and models that the person asks for (`download.rs`). They never send anything about the person or the text.
 - `src-tauri/downloads.json` lists the files that the app can download. When a weight or a voice changes, change `RELEASE` in `scripts/downloads.mjs` and run `npm run downloads`. Never replace a file of a published release: installed apps check its SHA-256.
 - Every visible string has a French and an English text in `src/i18n.ts`.
 - The weights in `src-tauri/voices/` are too large for git, the voices are not. `npm run voices` downloads the Kyutai models and makes the weights again.
@@ -26,7 +26,8 @@ Turns a typed, pasted or dictated text into an MP3, offline, with Pocket TTS voi
   - Codex or GPT: `Co-Authored-By: Codex <noreply@openai.com>`.
   - Antigravity or Gemini: add no trailer, and name the agent in the PR body.
 - Keep these trailers in the squash commit message when you merge.
-- Do not run tests, linters or builds on Alex's computer when GitHub Actions runs them. Push the branch, open the PR, and read the checks there. The local checks in `.github/CONTRIBUTING.md` are for other contributors. Run locally, once, only what CI cannot do: the installers, and the tests that need the voices, the dictation or the translation.
+- Do not run tests, linters or builds on Alex's computer when GitHub Actions runs them. Push the branch, open the PR, and read the checks there. The local checks in `.github/CONTRIBUTING.md` are for other contributors. Run locally, once, only what CI cannot do: the tests that need the voices, the dictation or the translation.
+- Never build the installers on Alex's computer. The `Release` workflow (`.github/workflows/release.yml`) makes and checks the four files of a version: run it by hand on a branch to try them, or push the tag `vX.Y.Z` to get a draft release. Push that tag only with Alex's go-ahead.
 - Merge your own PR once every check is green and it has no conflicts. Never skip or disable a test to get green.
 - Delete a branch (local and remote) once its PR merges.
 - Never publish a release without Alex's go-ahead.

@@ -50,9 +50,10 @@ flowchart LR
 
 ## Tests of the running app (`e2e/`)
 
-- `app.mjs` starts the real app with an empty profile and drives its window through the debugging port of the webview. A development build takes that port from `EZVOICE_BROWSER_ARGUMENTS`; a release build ignores it.
+- `app.mjs` starts the real app with an empty profile and drives its window through the debugging port of the webview. A development build takes that port from `EZVOICE_BROWSER_ARGUMENTS`. A release build ignores it, and WebView2 takes the port from its own `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`.
 - `window.test.mjs` pastes texts, drops files, and tries to leave the app. It needs no voices, so CI runs it.
 - `downloads.test.mjs` starts without a voice, and downloads small files from a server that cuts the connection. CI runs it.
+- `packages.test.mjs` checks an installed or extracted package: its files against `downloads.json`, and what the app sees ready. The `Release` workflow runs it.
 - `speech.test.mjs` needs the voices. It hears, makes and dictates at the same time, tries strange texts, and checks that the memory stays bounded.
 - `translation.test.mjs` needs the voices and the translation model. It translates, stops, and makes the MP3 of a translated text.
 

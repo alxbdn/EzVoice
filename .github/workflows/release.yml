@@ -1,0 +1,206 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+    branches: [build-installers-on-github]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  app:
+    name: App and light installer
+    runs-on: windows-latest
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - name: Check the version
+        id: version
+        shell: bash
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, and package.json says $version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+
+      - run: npm ci
+
+      - name: Build the app and the light installer
+        run: npm run installers -- app light
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app
+          path: |
+            src-tauri/target/release/ezvoice.exe
+            src-tauri/runtime/*.dll
+          if-no-files-found: error
+          retention-days: 7
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-light
+          path: src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  offline:
+    name: Offline installer
+    needs: app
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app
+          path: src-tauri
+
+      - run: npm ci
+
+      - name: Get the voices and the dictation
+        run: npm run models -- voices dictation
+
+      - name: Make the offline installer
+        run: npm run installers -- offline
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-offline
+          path: src-tauri/target/release/bundle/nsis/*-offline-setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  portable:
+    name: Portable version
+    needs: app
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app
+          path: src-tauri
+
+      - name: Get every model
+        run: npm run models -- voices dictation translation
+
+      - name: Make the two zip files
+        shell: bash
+        env:
+          VERSION: ${{ needs.app.outputs.version }}
+        run: |
+          mkdir -p packages portable/EzVoice translation/EzVoice
+          mv src-tauri/target/release/ezvoice.exe portable/EzVoice/EzVoice.exe
+          mv src-tauri/runtime/*.dll src-tauri/voices src-tauri/dictation portable/EzVoice/
+          cp LICENSE portable/EzVoice/LICENSE.txt
+          mv src-tauri/translation translation/EzVoice/
+          (cd portable && 7z a -tzip -mx=1 "../packages/EzVoice_${VERSION}_x64-portable.zip" EzVoice)
+          (cd translation && 7z a -tzip -mx=1 "../packages/EzVoice_${VERSION}_x64-portable-translation.zip" EzVoice)
+          ls -l packages
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-portable
+          path: packages/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  check-light:
+    name: Check the light installer
+    needs: app
+    uses: ./.github/workflows/check-package.yml
+    with:
+      package: light
+      models: ''
+
+  check-offline:
+    name: Check the offline installer
+    needs: offline
+    uses: ./.github/workflows/check-package.yml
+    with:
+      package: offline
+      models: voices dictation
+
+  check-portable:
+    name: Check the portable version
+    needs: portable
+    uses: ./.github/workflows/check-package.yml
+    with:
+      package: portable
+      models: voices dictation translation
+
+  draft:
+    name: Draft release
+    if: github.ref_type == 'tag'
+    needs: [app, check-light, check-offline, check-portable]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-*
+          path: packages
+          merge-multiple: true
+
+      - name: Put the four files in a new draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.app.outputs.version }}
+        run: |
+          if gh release view "$TAG" --json url --jq .url; then
+            echo "::error::A release $TAG already exists, and this workflow never changes one. Delete its draft first to make it again."
+            exit 1
+          fi
+          sed "s/VERSION/$VERSION/g" .github/release-notes.md > notes.md
+          cd packages
+          gh release create "$TAG" --draft --verify-tag --title "EzVoice $VERSION" --notes-file ../notes.md \
+            "EzVoice_${VERSION}_x64-setup.exe" \
+            "EzVoice_${VERSION}_x64-offline-setup.exe" \
+            "EzVoice_${VERSION}_x64-portable.zip" \
+            "EzVoice_${VERSION}_x64-portable-translation.zip"

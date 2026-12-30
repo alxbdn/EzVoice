@@ -1,18 +1,11 @@
-import { createHash } from "node:crypto";
-import { createReadStream, linkSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { linkSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
+import { sha256 } from "./sha256.mjs";
 
 const RELEASE = "voices-2";
 const app = join(dirname(fileURLToPath(import.meta.url)), "..", "src-tauri");
 const ready = join(app, "target", "downloads");
-
-async function sha256(path) {
-  const hash = createHash("sha256");
-  await pipeline(createReadStream(path), hash);
-  return hash.digest("hex");
-}
 
 const isLanguage = ({ name }) => /^[a-z]{2}$/.test(name);
 const languages = readdirSync(join(app, "voices"), { withFileTypes: true }).filter(isLanguage).map(({ name }) => name);
