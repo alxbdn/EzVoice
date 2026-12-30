@@ -48,6 +48,13 @@ jobs:
           }
           Get-ChildItem "$env:RUNNER_TEMP\EzVoice"
 
+      - name: Let the tests drive the app
+        shell: pwsh
+        run: |
+          $policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item $policy -Force | Out-Null
+          New-ItemProperty $policy -Name 'ezvoice.exe' -Value '--remote-debugging-port=9400 --mute-audio --lang=en-US' | Out-Null
+
       - name: Compare the files, and ask the app what it sees
         shell: bash
         env:

@@ -50,7 +50,7 @@ flowchart LR
 
 ## Tests of the running app (`e2e/`)
 
-- `app.mjs` starts the real app with an empty profile and drives its window through the debugging port of the webview. A development build takes that port from `EZVOICE_BROWSER_ARGUMENTS`. A release build ignores it, and WebView2 takes the port from its own `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`.
+- `app.mjs` starts the real app with an empty profile and drives its window through the debugging port of the webview. A development build takes that port from `EZVOICE_BROWSER_ARGUMENTS`. A release build ignores it: the `Release` workflow gives the port with the WebView2 policy `AdditionalBrowserArguments`, because WebView2 drops a port that comes from an environment variable when the app runs as an administrator, as on GitHub.
 - `window.test.mjs` pastes texts, drops files, and tries to leave the app. It needs no voices, so CI runs it.
 - `downloads.test.mjs` starts without a voice, and downloads small files from a server that cuts the connection. CI runs it.
 - `packages.test.mjs` checks an installed or extracted package: its files against `downloads.json`, and what the app sees ready. The `Release` workflow runs it.
