@@ -9,8 +9,8 @@ const cuts = (wave: Wave) => [...wave.el.children].map((column) => (column as HT
 
 test("the wave follows the level of the sound, the newest at the end", () => {
   const levels = [0, 0.28, 0.9];
-  const wave = new Wave(() => levels.shift() ?? 0);
-  wave.start();
+  const wave = new Wave();
+  wave.start(() => levels.shift() ?? 0);
   vi.advanceTimersByTime(150);
   expect(cuts(wave).slice(-4)).toEqual(["12px", "12px", "6px", "0px"]);
   vi.advanceTimersByTime(50);
@@ -19,8 +19,8 @@ test("the wave follows the level of the sound, the newest at the end", () => {
 
 test("a stopped wave is flat and asks for no level", () => {
   const level = vi.fn(() => 1);
-  const wave = new Wave(level);
-  wave.start();
+  const wave = new Wave();
+  wave.start(level);
   vi.advanceTimersByTime(100);
   wave.stop();
   vi.advanceTimersByTime(500);

@@ -17,7 +17,7 @@ export class Maker {
   private readonly name = byId<HTMLInputElement>("name");
   private readonly make = byId<HTMLButtonElement>("make");
   private readonly destination = byId("destination");
-  private readonly wave = new Wave(() => this.player.level(SLICE));
+  private readonly wave = new Wave();
   private state: Playing = "stopped";
   private asked = 0;
   private timer = 0;
@@ -101,7 +101,7 @@ export class Maker {
     const stopped = state === "stopped";
     this.preview.className = `btn ${state}`;
     this.preview.replaceChildren(icon("play"), el("span", "", { textContent: t("preview") }), ...(stopped ? [] : [this.wave.el]));
-    if (state === "playing") this.wave.start();
+    if (state === "playing") this.wave.start(() => this.player.level(SLICE));
     else this.wave.stop();
     this.preview.title = t(stopped ? "previewHint" : "stopPreview");
     this.preview.setAttribute("aria-label", stopped ? t("preview") : this.preview.title);

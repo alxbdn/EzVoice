@@ -29,9 +29,9 @@ flowchart LR
 
 - Plain TypeScript (strict mode), no framework, bundled by Vite.
 - `main.ts` joins the parts of the window. `editor.ts` (`Editor`) holds the one source: the text typed, pasted or dictated, and the proposal of the back end for it. `maker.ts` (`Maker`) plays the preview, starts the MP3 and says where it goes. `panel.ts` (`Panel`) is the sidebar with the language, the voices, the speed and the folder. It fills in red the voices of the languages found in the text.
-- `dictation.ts` (`Dictation`) starts and stops the microphone, and gives the words to the editor. Each dictation has a number, so words that come late from a forgotten dictation are ignored.
+- `dictation.ts` (`Dictation`) starts and stops the microphone, and gives the words to the editor. Each dictation has a number, so words that come late from a forgotten dictation are ignored. `hearing.ts` (`Hearing`) shows it: the button, the time, and a bar that moves only with the sound of the microphone. The bar is flat when the microphone hears nothing.
 - `translation.ts` (`Translation`) holds the Translate button, its menu and the switch between the original and the translation. The editor keeps both texts and gives the shown one to the preview and the MP3. A change in the original forgets the translation. `translate.ts` calls the back end.
-- `wave.ts` (`Wave`) draws the sound of the preview in its button. Each column of dots is 50 ms of the sound that `Player` plays.
+- `wave.ts` (`Wave`) draws a sound in columns of dots, 50 ms each: the preview in its button, and the voice in the bar of the dictation.
 - `player.ts` (`Player`) plays one preview at a time, while the back end still makes the sound. `jobs.ts` (`Jobs`) runs the jobs one after the other, and shows their progress and the two latest MP3 files. `settings.ts` keeps the choices of the sidebar in `localStorage`. `i18n.ts` holds every string in English and French.
 - `downloads.ts` (`Downloads`) is the window that offers the languages, the dictation and the translation. It opens by itself when no language is ready. Downloads run one after the other, and go on when their window is closed.
 - The window opens no file, see [ADR 0008](docs/adr/0008-texts-are-pasted-not-opened.md). `main.ts` refuses a dropped file, because the webview would open it in place of the app.

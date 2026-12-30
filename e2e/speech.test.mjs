@@ -81,6 +81,7 @@ test("a dictation gives back what a voice says", async () => {
   writeFileSync(microphone, Buffer.from(slower.buffer));
   await app.type("Before.");
   await app.click("dictate");
+  await app.until(`[...document.querySelectorAll("#voice i")].some((column) => column.style.getPropertyValue("--cut") === "0px")`);
   await app.wait(4_000);
   await app.click("dictate");
   await app.until(`document.getElementById("hearing").hidden`);

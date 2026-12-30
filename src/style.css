@@ -129,16 +129,17 @@ dialog p { flex: none; color: var(--muted-foreground); }
 .icon-btn:disabled { opacity: 0.4; pointer-events: none; }
 .tools { position: relative; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 12px; }
 #hearing, #hearing[hidden] + #dictate { margin-left: auto; }
+#voice { position: relative; flex: 1; min-width: 0; height: 30px; }
+#voice .wave { inset: 1px 0 2px; }
 .tools .icon-btn { width: 36px; height: 36px; }
 #dictate.on { position: relative; background: var(--brand); color: var(--on-brand); box-shadow: 0 0 0 calc(var(--level, 0) * 6px) color-mix(in srgb, var(--brand) 30%, transparent); transition: box-shadow 0.1s; }
 #preview.playing { background: var(--accent); color: var(--accent-foreground); }
-#dictate.on::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: pulse 1.4s ease-out infinite; }
-@keyframes pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 70%, transparent); } to { box-shadow: 0 0 0 9px transparent; } }
 @keyframes pop-in { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
 @keyframes wait { to { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+  #voice { display: none; }
   .playing .wave i:nth-child(2n) { --cut: 9px; }
   .playing .wave i:nth-child(3n) { --cut: 6px; }
   .playing .wave i:nth-child(5n) { --cut: 3px; }

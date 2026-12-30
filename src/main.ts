@@ -2,10 +2,10 @@ import { invoke } from "@tauri-apps/api/core";
 import { Dictation } from "./dictation";
 import { Downloads } from "./downloads";
 import { Editor } from "./editor";
-import { errorText, isFrench, type Key, t } from "./i18n";
+import { Hearing } from "./hearing";
+import { isFrench, type Key, t } from "./i18n";
 import { icon } from "./icons";
 import { Jobs } from "./jobs";
-import { clockText } from "./length";
 import { Maker } from "./maker";
 import { Panel } from "./panel";
 import { Player } from "./player";
@@ -15,7 +15,6 @@ import { Translation } from "./translation";
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const text = byId<HTMLTextAreaElement>("text");
 const dictate = byId<HTMLButtonElement>("dictate");
-const hearing = byId("hearing");
 const settings = loadSettings();
 const player = new Player();
 
@@ -50,29 +49,12 @@ const panel: Panel = new Panel(settings, {
 
 const downloads = new Downloads(() => void refresh());
 let canDictate = false;
-let since = 0;
+const hearing = new Hearing();
 const dictation = new Dictation({
-  state: (state) => {
-    since = Date.now();
-    dictate.classList.toggle("on", state === "listening");
-    dictate.disabled = state === "writing";
-    dictate.title = t(state === "listening" ? "stopDictation" : "dictate");
-    dictate.setAttribute("aria-label", dictate.title);
-    dictate.style.removeProperty("--level");
-    hearing.hidden = state === "idle";
-    hearing.classList.remove("failed");
-    hearing.textContent = state === "listening" ? t("listening", { time: clockText(0) }) : t("writing");
-  },
-  level: (level) => {
-    dictate.style.setProperty("--level", String(Math.min(1, Math.sqrt(level) * 2)));
-    hearing.textContent = t("listening", { time: clockText((Date.now() - since) / 1000) });
-  },
+  state: (state) => hearing.show(state),
+  level: (level) => hearing.hear(level),
   text: (heard) => editor.insert(heard),
-  failed: (error) => setTimeout(() => {
-    hearing.hidden = false;
-    hearing.classList.add("failed");
-    hearing.textContent = errorText(error);
-  }),
+  failed: (error) => setTimeout(() => hearing.fail(error)),
 });
 
 function toggleDictation(): void {
