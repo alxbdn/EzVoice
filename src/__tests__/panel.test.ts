@@ -61,8 +61,8 @@ test("a voice is one button, which chooses it and lets the person hear it", () =
   expect(voice("Brad").getAttribute("aria-checked")).toBe("true");
   expect(play).toHaveBeenCalledOnce();
   on.voices.mockReturnValue(true);
-  voice("Ashley").click();
-  expect(settings.voices.en).toBe("ashley");
+  voice("Violet").click();
+  expect(settings.voices.en).toBe("violet");
   expect(play).toHaveBeenCalledOnce();
   play.mockRestore();
 });

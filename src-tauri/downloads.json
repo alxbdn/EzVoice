@@ -40,14 +40,14 @@
           "sha256": "f498428e1eafee50492f7be13dc9bfafcfc12e508cd0eb1b01c92ecd5d8c6687"
         },
         {
-          "path": "voices/en/ashley.voice",
-          "size": 2655128,
-          "sha256": "4e47bb5b88825a64b16b32a5c782c13cf1431702827147b074dc0ebab58eab15"
-        },
-        {
           "path": "voices/en/brad.voice",
           "size": 2704280,
           "sha256": "41bdf6afb13f123e7af7c1744d3a615a2dc64983b8dd772824c67858416fe54f"
+        },
+        {
+          "path": "voices/en/violet.voice",
+          "size": 5309344,
+          "sha256": "811b70364455ed77bc08afbfb2fcb981e0683ab5080ee0779070fe6d18081c2c"
         }
       ]
     },
@@ -165,14 +165,14 @@
           "sha256": "b33e269f7f042a763080d71ba087d74d2f6759674b238a723c028e436b1a25ab"
         },
         {
+          "path": "voices/pt/cristina.voice",
+          "size": 4055968,
+          "sha256": "6d5114f0e3aa14e60c72c52be28383b4f29d193d2220e9cb5b39c6b3872b0785"
+        },
+        {
           "path": "voices/pt/joao.voice",
           "size": 2286480,
           "sha256": "3c445c87e743000267d13780766e9e7159d2e32c7a7e0cdf0b7bb4d60715da57"
-        },
-        {
-          "path": "voices/pt/maria.voice",
-          "size": 2728856,
-          "sha256": "aaa477c23b6c72b5f07b6d033f370b14eadf9a2e83e49688fc9d9f2588946289"
         }
       ]
     },

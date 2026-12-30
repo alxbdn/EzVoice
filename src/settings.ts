@@ -3,11 +3,11 @@ export type Language = (typeof LANGUAGES)[number];
 
 export const VOICES: Record<Language, readonly string[]> = {
   fr: ["orlane", "loic"],
-  en: ["ashley", "brad"],
+  en: ["violet", "brad"],
   es: ["carmen", "pablo"],
   de: ["heidi", "hans"],
   it: ["bianca", "mario"],
-  pt: ["maria", "joao"],
+  pt: ["cristina", "joao"],
   nl: ["anneke", "kees"],
 };
 

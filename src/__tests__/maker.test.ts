@@ -50,7 +50,7 @@ test("a text is heard, then made with the same voices in the chosen folder", asy
   byId("preview").click();
   await vi.waitFor(() => expect(heard).toHaveLength(1));
   expect(document.querySelector("#preview .wave")).not.toBeNull();
-  expect(heard[0]).toMatchObject({ lines: LINES, voices: { fr: "orlane", en: "ashley" }, speed: 1 });
+  expect(heard[0]).toMatchObject({ lines: LINES, voices: { fr: "orlane", en: "violet" }, speed: 1 });
   settings.voices.fr = "loic";
   maker.replay();
   await vi.waitFor(() => expect(heard).toHaveLength(2));

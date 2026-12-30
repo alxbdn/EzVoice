@@ -57,7 +57,7 @@ test("the downloads come one after the other, then the window closes", async () 
   expect([added.mock.calls.length, byId("more").textContent]).toEqual([1, "Downloading… 50 %"]);
   asked[1]!.done();
   await vi.waitFor(() => expect(dialog().open).toBe(false));
-  expect([added.mock.calls.length, row("en")]).toEqual([2, "EnglishAshley, BradInstalled"]);
+  expect([added.mock.calls.length, row("en")]).toEqual([2, "EnglishViolet, BradInstalled"]);
 });
 
 test("a stop ends every download, and a new start asks again", async () => {
