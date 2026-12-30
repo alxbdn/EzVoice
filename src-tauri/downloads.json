@@ -1,5 +1,5 @@
 {
-  "from": "https://github.com/alxbdn/EzVoice/releases/download/voices-1",
+  "from": "https://github.com/alxbdn/EzVoice/releases/download/voices-2",
   "items": [
     {
       "id": "de",
@@ -21,8 +21,8 @@
         },
         {
           "path": "voices/de/heidi.voice",
-          "size": 2335632,
-          "sha256": "825c2ff27b265170a80d376278c578e978df697ffcd8fce40b1389310deef695"
+          "size": 4031392,
+          "sha256": "8ea32104007f662d062a420ed0260e148c14438721ebf6c902076e2b02803d66"
         }
       ]
     },
@@ -71,8 +71,8 @@
         },
         {
           "path": "voices/es/pablo.voice",
-          "size": 2950040,
-          "sha256": "1206b946902ac2af1d3417561d9f5f5e794ac0576b3bdca159966d390d0d859c"
+          "size": 3023776,
+          "sha256": "8962d634aee93e9d24f3eee437720a6127d87b994a69a831582f45a5323d6500"
         }
       ]
     },
@@ -121,8 +121,8 @@
         },
         {
           "path": "voices/it/mario.voice",
-          "size": 2065296,
-          "sha256": "dfb56e2120542d8a3b503522f42d0b1b4229ea10f11e32d619f7f52f65742496"
+          "size": 3908512,
+          "sha256": "f91cc201aeb26edcf1ce45829085c8172d75b16cc5bc2758ce17e7f49ea1ffe0"
         }
       ]
     },
@@ -141,13 +141,13 @@
         },
         {
           "path": "voices/nl/anneke.voice",
-          "size": 2311056,
-          "sha256": "745250e735aa9e0a64c176b065d1811e5f2c1e73cd12b401fcd9618662e9ad73"
+          "size": 4400032,
+          "sha256": "310a696351f1b6db3c27e803bd8755131587b5ef43c2f38eb41e8e0eed895c01"
         },
         {
           "path": "voices/nl/kees.voice",
-          "size": 2507672,
-          "sha256": "de1d0907bdbe02af6ed9730af4b37f027b03ec013602e51fb4f7b55e53e0d9ea"
+          "size": 5211040,
+          "sha256": "f08f05c730fe83a728494fecb5eb968545eac809d52b12f0b09c08ced0fa8f61"
         }
       ]
     },
