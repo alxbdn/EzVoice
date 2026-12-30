@@ -17,19 +17,20 @@ Voices
   English     Ashley    Unmute Voice Donation Project, donation 3973 (CC0)
               Brad      Unmute Voice Donation Project (CC0)
   Spanish     Carmen    Unmute Voice Donation Project (CC0)
-              Pablo     Unmute Voice Donation Project (CC0)
-  German      Heidi     CML-TTS Dataset, reader 8450 (CC BY 4.0)
+              Pablo     Unmute Voice Donation Project, donation "Manahen" (CC0)
+  German      Heidi     CML-TTS Dataset, reader 278 (CC BY 4.0)
               Hans      Pocket TTS ready voice "juergen"
   Italian     Bianca    CML-TTS Dataset, reader 4009 (CC BY 4.0)
-              Mario     Pocket TTS ready voice "giovanni"
+              Mario     CML-TTS Dataset, reader 645 (CC BY 4.0)
   Portuguese  Maria     Pocket TTS ready voice "lola"
               João      Unmute Voice Donation Project (CC0)
-  Dutch       Anneke    CML-TTS Dataset, reader 11936 (CC BY 4.0)
-              Kees      Unmute Voice Donation Project, donation 2181 (CC0)
+  Dutch       Anneke    Open Home Foundation voice datasets, "nathalie" (CC0)
+              Kees      Open Home Foundation voice datasets, "pim" (CC0)
 
 The names are not the names of the people who recorded the voices.
 CML-TTS Dataset: https://openslr.org/146/
 Unmute Voice Donation Project: https://unmute.sh/voice-donation
+Open Home Foundation voice datasets: https://github.com/OHF-Voice/voice-datasets
 
 Kyutai does not allow the use of these models to imitate a person without their
 consent, to mislead people about what they hear, or for any unlawful purpose.

@@ -1,6 +1,6 @@
 # Voice files are in Git, weights are not
 
-The part of the Kyutai model that turns a recording into a voice is only given to people with a Hugging Face account who accept its terms. A build cannot make the voice files, so all fourteen are in Git (2 to 3 MB each). The weights come from public files, so `npm run voices` downloads them at a fixed revision, checks their SHA-256 and makes them again.
+The part of the Kyutai model that turns a recording into a voice is only given to people with a Hugging Face account who accept its terms. A build cannot make the voice files, so all fourteen are in Git (2 to 5 MB each). The weights come from public files, so `npm run voices` downloads them at a fixed revision, checks their SHA-256 and makes them again.
 
 ## Consequences
 

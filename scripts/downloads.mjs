@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 
-const RELEASE = "voices-1";
+const RELEASE = "voices-2";
 const app = join(dirname(fileURLToPath(import.meta.url)), "..", "src-tauri");
 const ready = join(app, "target", "downloads");
 
