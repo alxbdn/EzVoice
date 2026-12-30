@@ -101,8 +101,15 @@ export async function openApp({ env = {}, offers = null } = {}) {
         child.kill();
         await gone;
       }
-      await wait(500);
-      rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+      for (let tries = 1; ; tries++) {
+        await wait(500);
+        try {
+          rmSync(folder, { recursive: true, force: true });
+          break;
+        } catch (error) {
+          if (tries === 30) throw error;
+        }
+      }
     },
   };
 }
