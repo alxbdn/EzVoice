@@ -3,11 +3,12 @@ use crate::language::Language;
 use lingua::{LanguageDetector, LanguageDetectorBuilder};
 
 const SURE: f64 = 0.65;
-const SURE_FROM_TWO_WORDS: f64 = 0.9;
+const SURE_FROM_TWO_WORDS: f64 = 0.8;
 const SURE_ENOUGH_TO_SWITCH: f64 = 0.9;
 const WORDS_TO_SWITCH: usize = 4;
 const WORDS_TO_SWITCH_TO_A_RARE_ONE: usize = 7;
-const TOLD_BY_A_WORD: f64 = 0.95;
+const WEIGHT_OF_A_WORD: f64 = 6.0;
+const SMALLEST_SHARE: f64 = 0.0001;
 const LONGEST_SAMPLE: usize = 20_000;
 const FRENCH_WORDS: &[&str] = &[
     "le", "la", "les", "un", "une", "des", "du", "de", "et", "est", "sont", "je", "tu", "il", "elle", "nous", "vous",
@@ -160,32 +161,25 @@ impl Guesser {
         if !words.chars().any(char::is_alphabetic) {
             return None;
         }
-        if let Some(language) = self.told_by_words(&words) {
-            return Some((language, TOLD_BY_A_WORD));
-        }
         let detector = self.detector.as_ref()?;
-        self.known
-            .iter()
-            .map(|&language| (language, detector.compute_language_confidence(&words, named(language))))
-            .max_by(|a, b| a.1.total_cmp(&b.1))
+        let told = typical_words(&words, &self.known);
+        let most = told.iter().copied().max()?;
+        let shares = self.known.iter().zip(told).map(|(&language, count)| {
+            let share = detector.compute_language_confidence(&words, named(language)).max(SMALLEST_SHARE);
+            (language, share * WEIGHT_OF_A_WORD.powi(count - most))
+        });
+        let shares: Vec<_> = shares.collect();
+        let all: f64 = shares.iter().map(|(_, share)| share).sum();
+        shares.into_iter().map(|(language, share)| (language, share / all)).max_by(|a, b| a.1.total_cmp(&b.1))
     }
+}
 
-    fn told_by_words(&self, text: &str) -> Option<Language> {
-        let text = text.to_lowercase().replace('’', "'");
-        let words: Vec<&str> =
-            text.split(|c: char| !c.is_alphabetic() && c != '\'').filter(|word| !word.is_empty()).collect();
-        let mut scores: Vec<(usize, Language)> = self
-            .known
-            .iter()
-            .map(|&language| (words.iter().filter(|word| tells(word, language)).count(), language))
-            .collect();
-        scores.sort_by_key(|&(score, _)| std::cmp::Reverse(score));
-        match scores[..] {
-            [(best, language), (next, _), ..] if best > next && (best - next) * 8 >= best => Some(language),
-            [(best, language)] if best > 0 => Some(language),
-            _ => None,
-        }
-    }
+fn typical_words(text: &str, known: &[Language]) -> Vec<i32> {
+    let text = text.to_lowercase().replace('’', "'");
+    let words: Vec<&str> =
+        text.split(|c: char| !c.is_alphabetic() && c != '\'').filter(|word| !word.is_empty()).collect();
+    let count = |&language: &Language| words.iter().map(|word| i32::from(tells(word, language))).sum();
+    known.iter().map(count).collect()
 }
 
 fn words_to_switch(language: Language) -> usize {
@@ -324,5 +318,29 @@ mod tests {
         let mut guesser = Guesser::new(&Language::ALL, French);
         let reply = ["Le résultat est dans le tableau.", "Conclusion", "Total : 12", "Parfait !", "La table 3"];
         assert_eq!(guesser.reply(&reply.map(String::from)), [French; 5]);
+    }
+
+    #[test]
+    fn words_shared_by_languages_do_not_hide_the_right_one() {
+        for (language, text) in [
+            (French, "Le vieux port se réveille doucement."),
+            (French, "Le vieux port se réveille doucement. The old port wakes up slowly."),
+            (French, "Elle se lève tôt en été."),
+            (Language::Spanish, "El viejo puerto se despierta despacio."),
+            (Language::Italian, "Il vecchio porto si sveglia piano."),
+            (Language::Portuguese, "O velho porto acorda devagar."),
+        ] {
+            for first in [English, Language::Dutch] {
+                let mut guesser = Guesser::new(&Language::ALL, first);
+                assert_eq!(guess(&mut guesser, text), language, "{text}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_long_text_keeps_its_language() {
+        let text = "Le vieux port se réveille doucement et les bateaux partent. ".repeat(500);
+        let mut guesser = Guesser::new(&Language::ALL, English);
+        assert_eq!(guess(&mut guesser, &text), French);
     }
 }
