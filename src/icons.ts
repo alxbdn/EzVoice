@@ -37,13 +37,3 @@ export function icon(name: IconName, size = 16): SVGSVGElement {
   }));
   return svg;
 }
-
-const WAVE_COLUMNS = 5;
-
-export function wave(): HTMLElement {
-  const made = document.createElement("span");
-  made.className = "wave";
-  made.setAttribute("aria-hidden", "true");
-  made.append(...Array.from({ length: WAVE_COLUMNS }, () => document.createElement("i")));
-  return made;
-}

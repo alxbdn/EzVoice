@@ -1,11 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { Editor } from "./editor";
 import { errorText, t } from "./i18n";
-import { icon, wave } from "./icons";
+import { el } from "./elements";
+import { icon } from "./icons";
 import type { Jobs } from "./jobs";
 import { lengthText } from "./length";
 import type { Player, Playing } from "./player";
 import type { Language, Settings } from "./settings";
+import { SLICE, Wave } from "./wave";
 
 const PAUSE_IN_TYPING = 300;
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -15,13 +17,14 @@ export class Maker {
   private readonly name = byId<HTMLInputElement>("name");
   private readonly make = byId<HTMLButtonElement>("make");
   private readonly destination = byId("destination");
+  private readonly wave = new Wave(() => this.player.level(SLICE));
   private state: Playing = "stopped";
   private asked = 0;
   private timer = 0;
 
   constructor(
     private readonly editor: Pick<Editor, "empty" | "work" | "place" | "title" | "proposal">, private readonly settings: Settings,
-    private readonly player: Pick<Player, "play" | "stop">, private readonly jobs: Pick<Jobs, "add">, private readonly onPreview: () => void,
+    private readonly player: Pick<Player, "play" | "stop" | "level">, private readonly jobs: Pick<Jobs, "add">, private readonly onPreview: () => void,
     private readonly onLanguages: (languages: readonly Language[]) => void,
   ) {
     this.preview.addEventListener("click", () => {
@@ -97,8 +100,11 @@ export class Maker {
     this.state = state;
     const stopped = state === "stopped";
     this.preview.className = `btn ${state}`;
-    this.preview.replaceChildren(stopped ? icon("play") : wave(), t("preview"));
+    this.preview.replaceChildren(icon("play"), el("span", "", { textContent: t("preview") }), ...(stopped ? [] : [this.wave.el]));
+    if (state === "playing") this.wave.start();
+    else this.wave.stop();
     this.preview.title = t(stopped ? "previewHint" : "stopPreview");
+    this.preview.setAttribute("aria-label", stopped ? t("preview") : this.preview.title);
     this.preview.setAttribute("aria-pressed", String(!stopped));
     this.preview.disabled = stopped && this.editor.empty;
   }

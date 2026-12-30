@@ -70,18 +70,10 @@ main { height: 100%; display: grid; gap: 16px; padding: 16px; grid-template: "sh
 #folder { display: flex; gap: 4px; }
 #folder .btn { flex: 1; min-width: 0; justify-content: flex-start; }
 #folder .btn span { overflow: hidden; text-overflow: ellipsis; }
-.wave { display: flex; width: 15px; height: 15px; margin-top: 1px; flex: none; color: var(--brand); }
-.wave i { width: 3px; background: radial-gradient(circle, currentColor 1px, transparent 1.4px) 0 0 / 3px 3px; clip-path: inset(var(--rest) 0); }
-.wave i:nth-child(1), .wave i:nth-child(5) { --rest: 6px; }
-.wave i:nth-child(2), .wave i:nth-child(4) { --rest: 3px; }
-.wave i:nth-child(3) { --rest: 0px; }
-.loading .wave i { --rest: 6px; }
-.playing .wave i { animation: wave 1.2s step-end infinite; }
-.playing .wave i:nth-child(1) { animation-delay: -0.4s; }
-.playing .wave i:nth-child(2) { animation-delay: -1s; }
-.playing .wave i:nth-child(3) { animation-delay: -0.2s; }
-.playing .wave i:nth-child(4) { animation-delay: -0.8s; }
-.playing .wave i:nth-child(5) { animation-delay: -0.6s; }
+#preview { position: relative; }
+#preview:has(.wave) > :not(.wave) { visibility: hidden; }
+.wave { position: absolute; inset: 1px 4px 2px; display: flex; justify-content: flex-end; overflow: hidden; color: var(--brand); }
+.wave i { flex: none; width: 3px; background: radial-gradient(circle, currentColor 1px, transparent 1.4px) 0 0 / 3px 3px; clip-path: inset(var(--cut, 12px) 0); }
 #preview.loading .wave { animation: wait 0.8s ease-in-out infinite alternate; }
 footer { grid-area: footer; min-width: 0; }
 #name-field { display: flex; align-items: center; gap: 4px; height: 32px; margin-bottom: 8px; padding: 0 10px; border: 1px solid var(--input); border-radius: 6px; box-shadow: var(--shadow-xs); color: var(--muted-foreground); }
@@ -139,13 +131,15 @@ dialog p { flex: none; color: var(--muted-foreground); }
 #hearing, #hearing[hidden] + #dictate { margin-left: auto; }
 .tools .icon-btn { width: 36px; height: 36px; }
 #dictate.on { position: relative; background: var(--brand); color: var(--on-brand); box-shadow: 0 0 0 calc(var(--level, 0) * 6px) color-mix(in srgb, var(--brand) 30%, transparent); transition: box-shadow 0.1s; }
-#preview.playing { position: relative; background: var(--accent); color: var(--accent-foreground); }
-#dictate.on::after, #preview.playing::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: pulse 1.4s ease-out infinite; }
-#dictate.on::after { --pulse: var(--brand); }
-#preview.playing::after { --pulse: var(--ring); inset: -1px; }
-@keyframes pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse) 70%, transparent); } to { box-shadow: 0 0 0 9px transparent; } }
-@keyframes wave { 0%, 50% { clip-path: inset(3px 0); } 17%, 83% { clip-path: inset(6px 0); } 33%, 67% { clip-path: inset(0); } }
+#preview.playing { background: var(--accent); color: var(--accent-foreground); }
+#dictate.on::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: pulse 1.4s ease-out infinite; }
+@keyframes pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 70%, transparent); } to { box-shadow: 0 0 0 9px transparent; } }
 @keyframes pop-in { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
 @keyframes wait { to { opacity: 0.3; } }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+  .playing .wave i:nth-child(2n) { --cut: 9px; }
+  .playing .wave i:nth-child(3n) { --cut: 6px; }
+  .playing .wave i:nth-child(5n) { --cut: 3px; }
+}

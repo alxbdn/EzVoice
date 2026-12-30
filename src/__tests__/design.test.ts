@@ -13,7 +13,7 @@ test("every colour comes from a token", () => {
 });
 
 test("every token in use exists", () => {
-  const known = new Set([...tokensOf(roots[0]!).keys(), "--level", "--pulse", "--rest"]);
+  const known = new Set([...tokensOf(roots[0]!).keys(), "--level", "--cut"]);
   const used = [...css.matchAll(/var\((--[\w-]+)/g)].map((found) => found[1]!);
   expect(used.filter((name) => !known.has(name))).toEqual([]);
 });

@@ -22,7 +22,7 @@ function open() {
     translation.draw();
   });
   const missing = vi.fn();
-  const player = { play: vi.fn(async () => {}), stop: vi.fn() };
+  const player = { play: vi.fn(async () => {}), stop: vi.fn(), level: () => 0 };
   const maker: InstanceType<typeof Maker> = new Maker(editor, settings, player, new Jobs(byId("latest-files"), byId("progress")), vi.fn(), vi.fn());
   const translation: InstanceType<typeof Translation> = new Translation(editor, settings, vi.fn(), missing);
   translation.allow(true);
