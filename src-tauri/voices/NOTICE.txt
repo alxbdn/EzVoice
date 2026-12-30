@@ -12,8 +12,8 @@ and the weights were stored with fewer bits. Each folder holds one language.
 Delete a folder to remove that language from EzVoice.
 
 Voices
-  French      Amélie    CML-TTS Dataset, reader 5476 (CC BY 4.0)
-              Alex      Unmute Voice Donation Project, donation 2181 (CC0)
+  French      Orlane    Recording given by the speaker for EzVoice
+              Loïc      Recording given by the speaker for EzVoice
   English     Ashley    Unmute Voice Donation Project, donation 3973 (CC0)
               Brad      Unmute Voice Donation Project (CC0)
   Spanish     Carmen    Unmute Voice Donation Project (CC0)

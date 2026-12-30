@@ -54,7 +54,7 @@ EzVoice is free. If it saves you time, you can [buy me a coffee](https://www.buy
 | Part | Source | License |
 |------|--------|---------|
 | Speech | [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) by Kyutai | CC BY 4.0 |
-| Voices | Unmute Voice Donation Project, Open Home Foundation, CML-TTS Dataset and Kyutai: [source of each voice](src-tauri/voices/NOTICE.txt) | CC0 and CC BY 4.0 |
+| Voices | Unmute Voice Donation Project, Open Home Foundation, CML-TTS Dataset, Kyutai and speakers who gave a recording: [source of each voice](src-tauri/voices/NOTICE.txt) | CC0, CC BY 4.0, or given for EzVoice |
 | Dictation | [Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra) by Moondream, made from Parakeet TDT 0.6B v3 by NVIDIA: [notice](src-tauri/dictation/NOTICE.txt) | CC BY 4.0 |
 | Translation | [Hy-MT3-1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B) by Tencent, with more training for EzVoice: [notice](src-tauri/translation/NOTICE.txt) | Apache 2.0 |
 | MP3 files | [LAME](https://lame.sourceforge.io/) | LGPL |

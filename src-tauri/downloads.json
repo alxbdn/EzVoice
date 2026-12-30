@@ -90,14 +90,14 @@
           "sha256": "6211acffe9cb95172f71f0051f18e26ea305b2b32ea00b331ee976551c70887f"
         },
         {
-          "path": "voices/fr/alex.voice",
-          "size": 2532248,
-          "sha256": "661c60b3d855232db4227cafacc3896c23ccf1784cf959cc62b5fa68ae1085e0"
+          "path": "voices/fr/loic.voice",
+          "size": 4670368,
+          "sha256": "ea066d4500c55f982ec768ca16154916718dbea3a8956d873ca8ea1b597c582c"
         },
         {
-          "path": "voices/fr/amelie.voice",
-          "size": 2089872,
-          "sha256": "613cbec2292f7d511dbce65e251232bdba24ad4238d09d2eaae5992e656d914b"
+          "path": "voices/fr/orlane.voice",
+          "size": 4965280,
+          "sha256": "52def99372785cea086faa237c81e3be6db8a4bd1e38d13279987023acf8a1f2"
         }
       ]
     },
