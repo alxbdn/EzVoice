@@ -11,7 +11,9 @@
     "e2e": "node --test --test-concurrency=1 e2e/window.test.mjs e2e/downloads.test.mjs",
     "e2e:speech": "node --test --test-concurrency=1 e2e/speech.test.mjs",
     "e2e:translation": "node --test --test-concurrency=1 e2e/translation.test.mjs",
+    "e2e:packages": "node --test --test-concurrency=1 e2e/packages.test.mjs",
     "voices": "node scripts/voices.mjs",
+    "models": "node scripts/models.mjs",
     "downloads": "node scripts/downloads.mjs",
     "installers": "node scripts/installers.mjs",
     "tauri": "tauri"
