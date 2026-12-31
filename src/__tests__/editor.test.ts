@@ -44,3 +44,18 @@ test("the proposal is asked once per text", async () => {
   await editor.proposal();
   expect(calls(invoke, "propose").map((args) => args.words.text)).toEqual(["One.", "Two."]);
 });
+
+test("changing or inserting text goes back to automatic language detection", () => {
+  openWindow();
+  const settings = readSettings(null);
+  const editor = new Editor(settings, vi.fn());
+  type("Bonjour.");
+  settings.language = "en";
+  expect(editor.words.language).toBe("en");
+  type("Bonjour encore.");
+  expect(settings.language).toBeNull();
+  expect(editor.words.language).toBeNull();
+  settings.language = "es";
+  editor.insert("Merci.");
+  expect(settings.language).toBeNull();
+});

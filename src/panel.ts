@@ -2,14 +2,13 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { el, iconButton } from "./elements";
 import { languageName, t } from "./i18n";
 import { icon } from "./icons";
-import { asLanguage, type Language, LANGUAGES, saveSettings, type Settings, VOICES, voiceName } from "./settings";
+import { type Language, LANGUAGES, saveSettings, type Settings, VOICES, voiceName } from "./settings";
 
-export interface PanelEvents { voices: () => boolean; language: () => void; speed: () => void; folder: () => void; sample: () => void }
+export interface PanelEvents { voices: () => boolean; language: () => boolean; speed: () => void; folder: () => void; sample: () => void }
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 export class Panel {
-  private readonly language = byId<HTMLSelectElement>("language");
   private readonly speed = byId<HTMLInputElement>("speed");
   private readonly fold = byId<HTMLButtonElement>("fold");
   private readonly sample = new Audio();
@@ -17,12 +16,6 @@ export class Panel {
   private detected: readonly Language[] = [];
 
   constructor(private readonly settings: Settings, private readonly on: PanelEvents) {
-    this.language.addEventListener("change", () => {
-      settings.language = asLanguage(this.language.value);
-      saveSettings(settings);
-      this.drawVoices();
-      on.language();
-    });
     this.speed.addEventListener("input", () => {
       settings.speed = Number(this.speed.value);
       this.sample.playbackRate = settings.speed;
@@ -47,11 +40,6 @@ export class Panel {
   show(installed: readonly Language[]): void {
     this.installed = installed;
     if (this.settings.language && !installed.includes(this.settings.language)) this.settings.language = null;
-    this.language.replaceChildren(
-      el("option", "", { value: "", textContent: t("automatic") }),
-      ...installed.map((code) => el("option", "", { value: code, textContent: languageName(code) })),
-    );
-    this.language.value = this.settings.language ?? "";
     this.drawVoices();
   }
 
@@ -63,6 +51,15 @@ export class Panel {
   private pick(language: Language, voice: string): void {
     this.settings.voices[language] = voice;
     saveSettings(this.settings);
+    const swap = this.detected.length > 0 && (!this.detected.includes(language) || (this.settings.language !== null && this.settings.language !== language));
+    if (swap) {
+      this.settings.language = language;
+      this.detected = [language];
+      this.drawVoices();
+      if (this.on.language()) this.stopSample();
+      else this.hear(voice);
+      return;
+    }
     this.drawVoices();
     if (this.on.voices()) this.stopSample();
     else this.hear(voice);
@@ -114,7 +111,7 @@ export class Panel {
   }
 
   private drawVoices(): void {
-    const shown = this.settings.language ? [this.settings.language] : this.installed;
+    const shown = this.installed;
     byId("voices").replaceChildren(...shown.map((of) => {
       const group = el("div", "segment", {}, ...VOICES[of].map((voice) => this.voiceButton(of, voice)));
       group.setAttribute("role", "radiogroup");
@@ -129,7 +126,7 @@ export class Panel {
 
   private drawDetected(): void {
     for (const row of document.querySelectorAll<HTMLElement>("#voices .speaker")) {
-      const found = !this.settings.language && this.detected.includes(row.dataset.language as Language);
+      const found = this.detected.includes(row.dataset.language as Language);
       row.classList.toggle("detected", found);
       row.querySelector("[role=radiogroup]")!.setAttribute("aria-description", found ? t("detected") : "");
       const name = row.querySelector<HTMLElement>(".of");

@@ -108,6 +108,7 @@ export class Editor {
   }
 
   private edited(): void {
+    this.settings.language = null;
     if (this.turned && this.translated) this.translated.text = this.field.value;
     else this.translated = null;
     this.changed();

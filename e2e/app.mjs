@@ -78,7 +78,7 @@ export async function openApp({ env = {}, offers = null } = {}) {
   };
   const invoke = (command, args = {}) => call((name, values) => window.__TAURI_INTERNALS__.invoke(name, values)
     .then((ok) => ({ ok: ok ?? null }), (error) => ({ error: String(error?.message ?? error) })), command, args);
-  await until(`document.querySelectorAll("#language option").length > 0`);
+  await until(`document.getElementById("fold").children.length > 0`);
   await until(`document.querySelectorAll(".offer").length > 0`);
   if (!offers) await run(`document.getElementById("downloads").close()`);
   return {
