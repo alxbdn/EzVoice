@@ -16,6 +16,6 @@ test("the app downloads the same voices as the ones in the repository", () => {
 test("no two voices come from the same recording", () => {
   const lines = readFileSync("src-tauri/voices/NOTICE.txt", "utf8").split(/\r?\n/);
   const sources = lines.flatMap((line) => /(?:reader \d+|donation \S+|ready voice "\w+"|datasets, "\w+")/.exec(line) ?? []);
-  expect(sources).toHaveLength(7);
+  expect(sources).toHaveLength(6);
   expect(new Set(sources).size).toBe(sources.length);
 });

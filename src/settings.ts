@@ -2,18 +2,18 @@ export const LANGUAGES = ["fr", "en", "es", "de", "it", "pt", "nl"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export const VOICES: Record<Language, readonly string[]> = {
-  fr: ["orlane", "loic"],
-  en: ["violet", "brad"],
-  es: ["carmen", "pablo"],
+  fr: ["victoire", "arthur"],
+  en: ["violet", "oliver"],
+  es: ["maria", "pablo"],
   de: ["heidi", "hans"],
   it: ["bianca", "mario"],
   pt: ["cristina", "joao"],
   nl: ["anneke", "kees"],
 };
 
-const WRITTEN: Record<string, string> = { loic: "Loïc", joao: "João" };
+const WRITTEN: Record<string, string> = { joao: "João" };
 
-const RENAMED: Record<string, string> = { alex: "loic" };
+const RENAMED: Record<string, string> = { alex: "arthur", loic: "arthur", brad: "oliver" };
 
 export const voiceName = (voice: string): string => WRITTEN[voice] ?? voice[0]!.toUpperCase() + voice.slice(1);
 

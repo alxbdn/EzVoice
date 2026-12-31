@@ -51,13 +51,13 @@ test("the downloads come one after the other, then the window closes", async () 
   box("fr").click();
   byId("download").click();
   asked[0]!.given.progress.onmessage(0.5);
-  expect([asked[0]!.given.name, row("fr"), byId("more").textContent]).toEqual(["fr", "FrenchOrlane, Loïc50 %", "Downloading… 25 %"]);
+  expect([asked[0]!.given.name, row("fr"), byId("more").textContent]).toEqual(["fr", "FrenchVictoire, Arthur50 %", "Downloading… 25 %"]);
   asked[0]!.done();
   await vi.waitFor(() => expect(asked).toHaveLength(2));
   expect([added.mock.calls.length, byId("more").textContent]).toEqual([1, "Downloading… 50 %"]);
   asked[1]!.done();
   await vi.waitFor(() => expect(dialog().open).toBe(false));
-  expect([added.mock.calls.length, row("en")]).toEqual([2, "EnglishViolet, BradInstalled"]);
+  expect([added.mock.calls.length, row("en")]).toEqual([2, "EnglishViolet, OliverInstalled"]);
 });
 
 test("a stop ends every download, and a new start asks again", async () => {
