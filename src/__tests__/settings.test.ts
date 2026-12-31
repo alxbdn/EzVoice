@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
 import { readSettings, voiceName } from "../settings";
 
-test("unknown settings fall back to the first voice of each language", () => {
+test("unknown settings fall back to the first voice of each language, and language always starts automatic", () => {
   const settings = readSettings('{"language":"xx","voices":{"fr":"arthur","de":"nobody"},"speed":9}');
   expect([settings.language, settings.voices.fr, settings.voices.de, settings.speed]).toEqual([null, "arthur", "heidi", 1]);
   expect(readSettings("not json").voices.en).toBe("violet");
-  expect(readSettings('{"language":"nl"}').language).toBe("nl");
+  expect(readSettings('{"language":"nl"}').language).toBeNull();
 });
 
 test("a voice keeps the accents of its name", () => {

@@ -10,10 +10,11 @@ const events = () => ({ voices: vi.fn(), language: vi.fn(), speed: vi.fn(), fold
 
 beforeEach(openWindow);
 
-test("a language that is not installed goes back to automatic", () => {
-  const settings = readSettings('{"language":"nl"}');
+test("only the installed languages appear in the sidebar, and a missing choice resets to automatic", () => {
+  const settings = { ...readSettings(null), language: "nl" as const };
   const panel = new Panel(settings, events());
-  expect(document.querySelectorAll("#voices .speaker")).toHaveLength(1);
+  expect(document.getElementById("language")).toBeNull();
+  expect(document.querySelectorAll("#voices .speaker")).toHaveLength(7);
   panel.show(["fr", "en"]);
   expect(settings.language).toBeNull();
   expect(document.querySelectorAll("#voices .speaker")).toHaveLength(2);
@@ -67,15 +68,19 @@ test("a voice is one button, which chooses it and lets the person hear it", () =
   play.mockRestore();
 });
 
-test("the languages found in the text stand out, unless the person chose one", () => {
+test("the languages found in the text stand out, and clicking another voice switches the text to that language", () => {
   const settings = readSettings(null);
-  const panel = new Panel(settings, events());
+  const on = events();
+  const panel = new Panel(settings, on);
   expect(detected()).toEqual([]);
   panel.detect(["en", "fr", "en"]);
   expect(detected()).toEqual(["fr", "en"]);
   voice("Oliver").click();
-  expect(detected()).toEqual(["fr", "en"]);
-  byId<HTMLSelectElement>("language").value = "en";
-  byId("language").dispatchEvent(new Event("change"));
-  expect(detected()).toEqual([]);
+  expect([settings.language, detected(), on.language.mock.calls.length]).toEqual([null, ["fr", "en"], 0]);
+  voice("Maria").click();
+  expect([settings.language, settings.voices.es, detected(), on.language.mock.calls.length]).toEqual(["es", "maria", ["es"], 1]);
+  voice("Pablo").click();
+  expect([settings.language, settings.voices.es, detected(), on.language.mock.calls.length]).toEqual(["es", "pablo", ["es"], 1]);
+  voice("Victoire").click();
+  expect([settings.language, detected(), on.language.mock.calls.length]).toEqual(["fr", ["fr"], 2]);
 });

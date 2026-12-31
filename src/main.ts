@@ -36,8 +36,8 @@ const translation: Translation = new Translation(editor, settings, () => player.
 const panel: Panel = new Panel(settings, {
   voices: () => maker.replay() || dictation.state !== "idle",
   language: () => {
-    player.stop();
     editor.forgetTranslation();
+    return maker.replay() || dictation.state !== "idle";
   },
   speed: () => {
     maker.draw();

@@ -39,11 +39,12 @@ export function readSettings(saved: string | null): Settings {
   })) as Record<Language, string>;
   const speed = Number(found.speed);
   const folder = typeof found.folder === "string" && found.folder ? found.folder : null;
-  return { language: asLanguage(found.language), voices, speed: speed >= 0.5 && speed <= 2 ? speed : 1, folder, folded: found.folded === true };
+  return { language: null, voices, speed: speed >= 0.5 && speed <= 2 ? speed : 1, folder, folded: found.folded === true };
 }
 
 export const loadSettings = (): Settings => readSettings(localStorage.getItem(KEY));
 
 export function saveSettings(settings: Settings): void {
-  localStorage.setItem(KEY, JSON.stringify(settings));
+  const { language: _, ...kept } = settings;
+  localStorage.setItem(KEY, JSON.stringify(kept));
 }
