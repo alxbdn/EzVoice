@@ -12,12 +12,12 @@ and the weights were stored with fewer bits. Each folder holds one language.
 Delete a folder to remove that language from EzVoice.
 
 Voices
-  French      Orlane    Recording given by the speaker for EzVoice
-              Loïc      Recording given by the speaker for EzVoice
+  French      Victoire  Recording given by the speaker for EzVoice
+              Arthur    Recording given by the speaker for EzVoice
   English     Violet    Recording given by the speaker for EzVoice
-              Brad      Unmute Voice Donation Project (CC0)
-  Spanish     Carmen    Unmute Voice Donation Project (CC0)
-              Pablo     Unmute Voice Donation Project, donation "Manahen" (CC0)
+              Oliver    Recording given by the speaker for EzVoice
+  Spanish     Maria     Recording given by the speaker for EzVoice
+              Pablo     Recording given by the speaker for EzVoice
   German      Heidi     CML-TTS Dataset, reader 278 (CC BY 4.0)
               Hans      Pocket TTS ready voice "juergen"
   Italian     Bianca    CML-TTS Dataset, reader 4009 (CC BY 4.0)

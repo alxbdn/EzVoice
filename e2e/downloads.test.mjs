@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { openApp } from "./app.mjs";
 
-const NAMES = ["weights", "tokenizer.json", "orlane.voice", "loic.voice"];
+const NAMES = ["weights", "tokenizer.json", "victoire.voice", "arthur.voice"];
 const content = (name) => Buffer.from(name.repeat(20_000));
 const asked = [];
 const server = createServer((request, response) => {

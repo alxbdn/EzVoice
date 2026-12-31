@@ -56,9 +56,9 @@ test("a voice is one button, which chooses it and lets the person hear it", () =
   new Panel(settings, on);
   expect(document.querySelectorAll("#voices button")).toHaveLength(14);
   expect(document.querySelector("#voices svg")).toBeNull();
-  voice("Brad").click();
-  expect(settings.voices.en).toBe("brad");
-  expect(voice("Brad").getAttribute("aria-checked")).toBe("true");
+  voice("Oliver").click();
+  expect(settings.voices.en).toBe("oliver");
+  expect(voice("Oliver").getAttribute("aria-checked")).toBe("true");
   expect(play).toHaveBeenCalledOnce();
   on.voices.mockReturnValue(true);
   voice("Violet").click();
@@ -73,7 +73,7 @@ test("the languages found in the text stand out, unless the person chose one", (
   expect(detected()).toEqual([]);
   panel.detect(["en", "fr", "en"]);
   expect(detected()).toEqual(["fr", "en"]);
-  voice("Brad").click();
+  voice("Oliver").click();
   expect(detected()).toEqual(["fr", "en"]);
   byId<HTMLSelectElement>("language").value = "en";
   byId("language").dispatchEvent(new Event("change"));

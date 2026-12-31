@@ -1,5 +1,5 @@
 {
-  "from": "https://github.com/alxbdn/EzVoice/releases/download/voices-2",
+  "from": "https://github.com/alxbdn/EzVoice/releases/download/voices-3",
   "items": [
     {
       "id": "de",
@@ -40,9 +40,9 @@
           "sha256": "f498428e1eafee50492f7be13dc9bfafcfc12e508cd0eb1b01c92ecd5d8c6687"
         },
         {
-          "path": "voices/en/brad.voice",
-          "size": 2704280,
-          "sha256": "41bdf6afb13f123e7af7c1744d3a615a2dc64983b8dd772824c67858416fe54f"
+          "path": "voices/en/oliver.voice",
+          "size": 5063584,
+          "sha256": "f0d03f54ab38a41409a014c3e132ca8b82e01e2934d810df7d28219d8381c865"
         },
         {
           "path": "voices/en/violet.voice",
@@ -65,14 +65,14 @@
           "sha256": "9ade09bbdc64ab2b59952b90773fa0890b780ece4fd5aef0d36a00c6ad5f0531"
         },
         {
-          "path": "voices/es/carmen.voice",
-          "size": 1917832,
-          "sha256": "d9f4a28fc081756f6da1694d382c438a26184f354aff1d036cf560cee9c04251"
+          "path": "voices/es/maria.voice",
+          "size": 2556824,
+          "sha256": "a37584babdc458964e1bf68d7d9959920a8ec0ad94d1f181919af455ee65d25e"
         },
         {
           "path": "voices/es/pablo.voice",
-          "size": 3023776,
-          "sha256": "8962d634aee93e9d24f3eee437720a6127d87b994a69a831582f45a5323d6500"
+          "size": 4866976,
+          "sha256": "d7b0cd5cf6f7637bbbe16644db349e25e07a581ac206b12a95647e8f611ccf65"
         }
       ]
     },
@@ -90,14 +90,14 @@
           "sha256": "6211acffe9cb95172f71f0051f18e26ea305b2b32ea00b331ee976551c70887f"
         },
         {
-          "path": "voices/fr/loic.voice",
+          "path": "voices/fr/arthur.voice",
           "size": 4670368,
-          "sha256": "ea066d4500c55f982ec768ca16154916718dbea3a8956d873ca8ea1b597c582c"
+          "sha256": "f74c1c8c30b517d063ab66415a9e4a952689807a9c806a3f88336d69d130ada4"
         },
         {
-          "path": "voices/fr/orlane.voice",
-          "size": 4965280,
-          "sha256": "52def99372785cea086faa237c81e3be6db8a4bd1e38d13279987023acf8a1f2"
+          "path": "voices/fr/victoire.voice",
+          "size": 5727136,
+          "sha256": "d35966289ec14b77e0aaeff7f417171fc4c84cf65a77fd6f7410feb01031318b"
         }
       ]
     },
