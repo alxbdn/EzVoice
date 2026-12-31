@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sha256 } from "./sha256.mjs";
 
-const RELEASE = "voices-3";
+const RELEASE = "voices-4";
 const app = join(dirname(fileURLToPath(import.meta.url)), "..", "src-tauri");
 const ready = join(app, "target", "downloads");
 
