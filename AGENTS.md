@@ -14,6 +14,7 @@ Turns a typed, pasted or dictated text into an MP3, offline, with Pocket TTS voi
 ## UI
 
 - Follow the `ez-design` skill for any UI change.
+- Before you code a UI change, show Alex mockups of it in light and dark, every time.
 - Attach before/after screenshots, light and dark, to every PR that changes the UI.
 
 ## Workflow
