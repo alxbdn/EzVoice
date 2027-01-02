@@ -1,6 +1,6 @@
 [package]
 name = "ezvoice"
-version = "0.5.1"
+version = "0.6.0"
 description = "Turn a text into an MP3, offline"
 license = "MIT"
 edition = "2021"
