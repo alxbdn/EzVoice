@@ -40,23 +40,33 @@ beforeEach(() => {
 });
 
 const text = () => byId<HTMLTextAreaElement>("text");
-const into = (name: string) => [...byId("translate-into").querySelectorAll("button")].find((entry) => entry.textContent === name)!.click();
-const sides = () => [...byId("sides").querySelectorAll("button")];
+const output = () => byId<HTMLTextAreaElement>("translation");
+const pickTarget = (name: string) => {
+  byId("target-lang").click();
+  [...byId("target-menu").querySelectorAll("button")].find((entry) => entry.textContent === name)!.click();
+};
+const translateInto = (name: string) => {
+  pickTarget(name);
+  byId("translate").click();
+};
+const sides = () => [...byId("sides").querySelectorAll<HTMLButtonElement>("button")];
 const sentence = "Le vieux port se réveille. ";
 const settled = () => new Promise((done) => setTimeout(done));
 
-test("a text is translated in the window, heard, then made in its new language", async () => {
+test("a text is translated into the right panel without changing the left, then heard and made", async () => {
   const { player } = open();
   expect(byId<HTMLButtonElement>("translate").disabled).toBe(true);
   type("Bonjour. Merci.");
-  into("German");
+  translateInto("German");
   answers[0]!.asked.told.onmessage({ text: "Guten Tag.", share: 0.5 });
-  expect(text().value).toBe("Guten Tag.");
+  expect(text().value).toBe("Bonjour. Merci.");
+  expect(output().value).toBe("Guten Tag.");
   expect(byId("translating").textContent).toBe("Translating… 50 %");
   expect(byId<HTMLButtonElement>("make").disabled).toBe(true);
   answers[0]!.answer({ text: "Guten Tag. Danke.", whole: true });
   await vi.waitFor(() => expect(byId<HTMLButtonElement>("make").disabled).toBe(false));
-  expect([text().value, text().readOnly, byId("translating").hidden]).toEqual(["Guten Tag. Danke.", false, true]);
+  expect([text().value, output().value, output().readOnly, byId("translating").hidden]).toEqual(["Bonjour. Merci.", "Guten Tag. Danke.", false, true]);
+  expect(byId<HTMLButtonElement>("copy").disabled).toBe(false);
   byId("preview").click();
   await vi.waitFor(() => expect(player.play).toHaveBeenCalledOnce());
   byId("make").click();
@@ -65,33 +75,31 @@ test("a text is translated in the window, heard, then made in its new language",
   expect(answers).toHaveLength(1);
 });
 
-test("the original stays one click away, and a change in it forgets the translation", async () => {
+test("audio can switch between left and right panels while keeping both texts visible", async () => {
   const { editor } = open();
   type("Bonjour.");
-  into("German");
+  translateInto("German");
   answers[0]!.answer({ text: "Guten Tag.", whole: true });
   await settled();
   expect(sides().map((side) => [side.textContent, side.getAttribute("aria-checked")])).toEqual([["Original", "false"], ["German", "true"]]);
-  type("Hallo.");
+  output().value = "Hallo.";
+  output().dispatchEvent(new Event("input"));
   sides()[0]!.click();
-  expect([text().value, editor.words.language]).toEqual(["Bonjour.", null]);
+  expect([text().value, output().value, editor.words.text, editor.words.language]).toEqual(["Bonjour.", "Hallo.", "Bonjour.", null]);
   sides()[1]!.click();
-  expect([text().value, editor.words.language]).toEqual(["Hallo.", "de"]);
-  sides()[0]!.click();
-  type("Bonsoir.");
-  expect(byId("sides").hidden).toBe(true);
-  expect(text().value).toBe("Bonsoir.");
+  expect([text().value, output().value, editor.words.text, editor.words.language]).toEqual(["Bonjour.", "Hallo.", "Hallo.", "de"]);
 });
 
-test("only the start of a long text is translated, and the rest comes with the MP3", async () => {
+test("only the start of a long text is translated on the right, and the rest comes with the MP3", async () => {
   const { editor } = open();
   const long = sentence.repeat(200);
   type(long);
-  into("German");
+  translateInto("German");
   expect(answers[0]!.asked).toMatchObject({ whole: false, into: "de" });
   answers[0]!.answer({ text: "Der alte Hafen erwacht.", whole: false });
   await settled();
-  expect(text().readOnly).toBe(true);
+  expect(text().value).toBe(long);
+  expect(output().readOnly).toBe(true);
   expect((await editor.proposal()).seconds).toBe(long.length);
   expect((await editor.proposal()).extract.lines[0]!.text).toBe("Der alte Hafen erwac");
   byId("make").click();
@@ -104,23 +112,23 @@ test("only the start of a long text is translated, and the rest comes with the M
   expect(calls(invoke, "make_mp3")[0].job.words).toMatchObject({ text: "Alles.", language: "de" });
 });
 
-test("a second click stops the translation and brings the text back", async () => {
+test("a second click stops the translation and keeps the original intact", async () => {
   open();
   type("Bonjour.");
-  into("German");
+  translateInto("German");
   byId("translate").click();
   expect(calls(invoke, "stop_translation")).toEqual([{ id: answers[0]!.asked.id }]);
-  expect([text().value, text().readOnly, byId("sides").hidden]).toEqual(["Bonjour.", false, true]);
+  expect([text().value, output().value, output().readOnly]).toEqual(["Bonjour.", "", false]);
   answers[0]!.asked.told.onmessage({ text: "Guten Tag.", share: 1 });
   answers[0]!.fail("cancelled");
   await settled();
-  expect([text().value, byId("translating").textContent]).toEqual(["Bonjour.", ""]);
+  expect([text().value, output().value, byId("translating").textContent]).toEqual(["Bonjour.", "", ""]);
 });
 
 test("a job that is removed while its text is translated makes no MP3", async () => {
   open();
   type(sentence.repeat(200));
-  into("German");
+  translateInto("German");
   answers[0]!.answer({ text: "Der alte Hafen erwacht.", whole: false });
   await settled();
   byId("make").click();
@@ -132,32 +140,34 @@ test("a job that is removed while its text is translated makes no MP3", async ()
   expect(calls(invoke, "make_mp3")).toEqual([]);
 });
 
-test("a failed translation says why and keeps the text", async () => {
+test("a failed translation says why and keeps the original text", async () => {
   open();
   type("Bonjour.");
-  into("German");
+  translateInto("German");
   answers[0]!.fail("boom");
   await settled();
   expect(text().value).toBe("Bonjour.");
+  expect(output().value).toBe("");
   expect(byId("translating").textContent).toContain("boom");
   expect(byId("translating").classList.contains("failed")).toBe(true);
 });
 
-test("without its model, the button stays in its place and asks for it", () => {
+test("without its model, the translate button asks to download it", () => {
   const { missing, translation } = open();
   const button = byId<HTMLButtonElement>("translate");
   translation.allow(false);
   type("Bonjour.");
-  expect([button.hidden, button.disabled, button.hasAttribute("popovertarget")]).toEqual([false, false, false]);
+  expect([button.hidden, button.disabled]).toEqual([false, false]);
   button.click();
   expect([missing.mock.calls.length, text().value, answers.length]).toEqual([1, "Bonjour.", 0]);
-  translation.allow(true);
-  expect(button.getAttribute("popovertarget")).toBe("translate-into");
 });
 
-test("the menu offers the installed languages, except the one of the text", () => {
+test("the target picker lists installed languages with flags, except the forced source language", () => {
   const { settings, translation } = open();
   settings.language = "fr";
   translation.show(["fr", "en", "de"]);
-  expect([...byId("translate-into").querySelectorAll("button")].map((entry) => entry.textContent)).toEqual(["English", "German"]);
+  byId("target-lang").click();
+  const items = [...byId("target-menu").querySelectorAll("button")];
+  expect(items.map((entry) => entry.textContent)).toEqual(["English", "German"]);
+  expect(items.every((entry) => entry.querySelector(".lang-flag svg") !== null)).toBe(true);
 });

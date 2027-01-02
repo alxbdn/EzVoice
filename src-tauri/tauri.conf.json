@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "EzVoice",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "identifier": "com.ezvoice.app",
   "build": {
     "frontendDist": "../dist",
@@ -11,7 +11,7 @@
   },
   "app": {
     "windows": [
-      { "title": "EzVoice", "width": 640, "height": 660, "minWidth": 520, "minHeight": 400, "center": true, "preventOverflow": true, "dragDropEnabled": false }
+      { "title": "EzVoice", "width": 1060, "height": 660, "minWidth": 760, "minHeight": 420, "center": true, "preventOverflow": true, "dragDropEnabled": false }
     ],
     "security": {
       "csp": "default-src 'self' ipc: http://ipc.localhost; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data:; media-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'none'; object-src 'none'"

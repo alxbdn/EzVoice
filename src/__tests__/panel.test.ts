@@ -6,7 +6,7 @@ import { byId, openWindow } from "./window";
 const chosen = vi.hoisted(() => vi.fn());
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: chosen }));
 const { Panel } = await import("../panel");
-const events = () => ({ voices: vi.fn(), language: vi.fn(), speed: vi.fn(), folder: vi.fn(), sample: vi.fn() });
+const events = () => ({ voices: vi.fn(), language: vi.fn(), folder: vi.fn(), sample: vi.fn() });
 
 beforeEach(openWindow);
 
@@ -14,6 +14,8 @@ test("only the installed languages appear in the sidebar, and a missing choice r
   const settings = { ...readSettings(null), language: "nl" as const };
   const panel = new Panel(settings, events());
   expect(document.getElementById("language")).toBeNull();
+  expect(document.getElementById("speed")).toBeNull();
+  expect(document.getElementById("fold")).toBeNull();
   expect(document.querySelectorAll("#voices .speaker")).toHaveLength(7);
   panel.show(["fr", "en"]);
   expect(settings.language).toBeNull();
@@ -35,16 +37,6 @@ test("the chosen folder stays until the person goes back to automatic", async ()
   byId("folder").querySelectorAll("button")[1]!.click();
   expect(settings.folder).toBeNull();
   expect(on.folder).toHaveBeenCalledTimes(2);
-});
-
-test("the sidebar folds, and stays folded", () => {
-  const settings = readSettings(null);
-  new Panel(settings, events());
-  byId("fold").click();
-  expect(document.body.classList.contains("folded")).toBe(true);
-  expect(readSettings(localStorage.getItem("ezvoice.settings")).folded).toBe(true);
-  byId("fold").click();
-  expect(document.body.classList.contains("folded")).toBe(false);
 });
 
 const voice = (name: string) => [...document.querySelectorAll<HTMLButtonElement>("#voices button")].find((button) => button.textContent === name)!;

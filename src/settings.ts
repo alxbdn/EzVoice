@@ -20,9 +20,7 @@ export const voiceName = (voice: string): string => WRITTEN[voice] ?? voice[0]!.
 export interface Settings {
   language: Language | null;
   voices: Record<Language, string>;
-  speed: number;
   folder: string | null;
-  folded: boolean;
 }
 
 const KEY = "ezvoice.settings";
@@ -37,9 +35,8 @@ export function readSettings(saved: string | null): Settings {
     const chosen = found.voices?.[language] ?? "";
     return [language, names.find((name) => name === (RENAMED[chosen] ?? chosen)) ?? names[0]!];
   })) as Record<Language, string>;
-  const speed = Number(found.speed);
   const folder = typeof found.folder === "string" && found.folder ? found.folder : null;
-  return { language: null, voices, speed: speed >= 0.5 && speed <= 2 ? speed : 1, folder, folded: found.folded === true };
+  return { language: null, voices, folder };
 }
 
 export const loadSettings = (): Settings => readSettings(localStorage.getItem(KEY));

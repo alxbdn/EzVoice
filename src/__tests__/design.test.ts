@@ -32,6 +32,13 @@ test("a chosen voice is red only when its language is found in the text", () => 
 
 test("the icons of the main actions are solid, the others are lines", () => {
   const isSolid = (name: IconName) => icon(name).querySelector(".solid") !== null;
-  for (const name of ["play", "stop", "microphone", "translate", "folder"] as const) expect(isSolid(name), name).toBe(true);
-  for (const name of ["again", "x", "sidebar"] as const) expect(isSolid(name), name).toBe(false);
+  for (const name of ["play", "stop", "microphone", "translate", "folder", "copy", "chevronDown", "check"] as const) expect(isSolid(name), name).toBe(true);
+  for (const name of ["again", "x"] as const) expect(isSolid(name), name).toBe(false);
+});
+
+test("corners are square tokens, never pills", () => {
+  expect(css).not.toMatch(/border-radius:\s*(?:999px|50%)/);
+  expect(tokensOf(roots[0]!).get("--radius")).toBe("8px");
+  expect(tokensOf(roots[0]!).get("--radius-md")).toBe("6px");
+  expect(tokensOf(roots[0]!).get("--radius-sm")).toBe("4px");
 });
