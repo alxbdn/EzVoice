@@ -28,8 +28,8 @@ It operates on your computer. No account, no cloud, no telemetry.
 </p>
 
 - **14 voices.** French, English, Spanish, German, Italian, Portuguese and Dutch.
+- **Side-by-side translation.** Translate locally into the right panel while keeping the original on the left, then choose which language to turn into audio.
 - **Preview.** Hear the start before you make the file.
-- **Speed.** From 0.5× to 2×, at the same pitch.
 
 ## Install
 

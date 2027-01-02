@@ -10,28 +10,37 @@
   <body>
     <main>
       <section id="sheet">
-        <div class="head">
-          <div id="sides" class="segment" hidden></div>
+        <div id="pane-left" class="pane pane-left audio-target">
+          <div class="pane-head">
+            <span id="src-lang" class="src-lang"></span>
+          </div>
+          <textarea id="text" spellcheck="false"></textarea>
+          <div class="tools">
+            <span id="voice" hidden></span>
+            <span id="hearing" class="state" role="status" hidden></span>
+            <button id="dictate" class="icon-btn" type="button" data-title="dictate"></button>
+          </div>
         </div>
-        <textarea id="text" spellcheck="false"></textarea>
-        <div class="tools">
-          <span id="translating" class="state" role="status" hidden></span>
-          <span id="voice" hidden></span>
-          <span id="hearing" class="state" role="status" hidden></span>
-          <button id="dictate" class="icon-btn" type="button" data-title="dictate"></button>
+        <div id="pane-right" class="pane pane-right">
+          <div class="pane-head">
+            <div id="target-picker" class="lang-select">
+              <button id="target-lang" class="lang-select-button" type="button" aria-haspopup="menu" aria-expanded="false"></button>
+              <div id="target-menu" class="menu lang-menu" role="menu" hidden></div>
+            </div>
+            <button id="copy" class="icon-btn" type="button" data-title="copyTranslation" disabled></button>
+          </div>
+          <textarea id="translation" spellcheck="false"></textarea>
+          <div class="tools">
+            <span id="translating" class="state" role="status" hidden></span>
+          </div>
         </div>
       </section>
       <aside id="sidebar">
-        <button id="fold" class="icon-btn" type="button"></button>
         <div id="panel">
           <div class="setting">
             <span class="label" data-text="voices"></span>
             <div id="voices"></div>
             <button id="more" class="btn" type="button" hidden></button>
-          </div>
-          <div class="setting">
-            <label class="label" for="speed"><span data-text="speed"></span><output id="speed-value" for="speed"></output></label>
-            <input id="speed" type="range" min="0.5" max="2" step="0.05" />
           </div>
           <div class="setting">
             <span class="label" data-text="outputFolder"></span>
@@ -44,11 +53,13 @@
         </div>
       </aside>
       <footer>
-        <label id="name-field"><input id="name" type="text" maxlength="120" spellcheck="false" autocomplete="off" data-title="name" /><span>.mp3</span></label>
+        <div class="footer-row">
+          <div id="sides" class="segment" role="radiogroup"></div>
+          <label id="name-field"><input id="name" type="text" maxlength="120" spellcheck="false" autocomplete="off" data-title="name" /><span>.mp3</span></label>
+        </div>
         <div class="buttons">
-          <button id="preview" class="btn" type="button" disabled></button>
           <button id="translate" class="btn" type="button" disabled></button>
-          <div id="translate-into" class="menu" popover></div>
+          <button id="preview" class="btn" type="button" disabled></button>
           <button id="make" class="btn btn-primary" type="button" data-text="makeMp3" disabled></button>
         </div>
         <p id="progress" class="state" role="status"></p>

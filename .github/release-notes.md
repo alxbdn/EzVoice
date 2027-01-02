@@ -2,7 +2,10 @@ EzVoice turns a typed, pasted or dictated text into an MP3, on Windows. Everythi
 
 ## What is new
 
-TO WRITE BEFORE THE RELEASE IS PUBLISHED
+- **Side-by-side translation**: write or paste your text on the left and translate it into the right panel without overwriting the original.
+- **Language picker with flags**: choose the target language from an EzDesign dropdown with flags, copy the translation in one click, and edit it freely.
+- **Choose the audio language**: pick whether the preview and MP3 use the original text or the translation from a single switch next to the file name.
+- **Cleaner, wider window**: square EzDesign corners, fixed voices sidebar, wider default window (1060 × 660), and the speed slider removed.
 
 ## Which file to download
 

@@ -8,6 +8,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke, Channel: class { onmessage = nu
 const { Editor } = await import("../editor");
 
 const field = () => byId<HTMLTextAreaElement>("text");
+const output = () => byId<HTMLTextAreaElement>("translation");
 
 function open() {
   openWindow();
@@ -21,8 +22,8 @@ beforeEach(() => {
 test("an empty window asks to write or paste, and offers no file", () => {
   const editor = open();
   expect(field().placeholder).not.toBe("");
+  expect(output().placeholder).not.toBe("");
   expect(editor.empty).toBe(true);
-  expect(document.querySelectorAll("#sheet button")).toHaveLength(1);
   type("My own text.");
   expect(editor.words).toEqual({ text: "My own text.", language: null, first: "en" });
   expect(editor.place).toEqual({ folder: null });
@@ -58,4 +59,15 @@ test("changing or inserting text goes back to automatic language detection", () 
   settings.language = "es";
   editor.insert("Merci.");
   expect(settings.language).toBeNull();
+});
+
+test("the right panel can be edited freely without touching the left panel", () => {
+  const editor = open();
+  type("Bonjour.");
+  editor.setTargetLanguage("de");
+  output().value = "Hallo Welt.";
+  output().dispatchEvent(new Event("input"));
+  expect(field().value).toBe("Bonjour.");
+  editor.turn(true);
+  expect(editor.words).toEqual({ text: "Hallo Welt.", language: "de", first: "de" });
 });

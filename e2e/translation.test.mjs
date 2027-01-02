@@ -18,55 +18,68 @@ before(async () => {
     setTimeout(() => location.reload());
   }, made);
   await app.wait(1000);
-  await app.until(`document.getElementById("folder").textContent === "made" && document.getElementById("translate").hasAttribute("popovertarget")`);
+  await app.until(`document.getElementById("folder").textContent === "made" && document.querySelectorAll("#target-lang svg").length > 0`);
 });
 after(() => app.close());
 
-const value = () => app.run(`document.getElementById("text").value`);
+const sourceValue = () => app.run(`document.getElementById("text").value`);
+const translatedValue = () => app.run(`document.getElementById("translation").value`);
 const memory = () => Number(execFileSync("powershell", ["-NoProfile", "-Command", `(Get-Process -Id ${app.child.pid}).PrivateMemorySize64`])) / 1024 ** 2;
-const into = (name) => app.call((language) => [...document.querySelectorAll("#translate-into button")].find((entry) => entry.textContent === language).click(), name);
+const pickTarget = async (name) => {
+  await app.click("target-lang");
+  await app.until(`!document.getElementById("target-menu").hidden`);
+  await app.call((language) => [...document.querySelectorAll("#target-menu button")].find((entry) => entry.textContent === language).click(), name);
+};
 const side = (place) => app.call((at) => document.querySelectorAll("#sides .side")[at].click(), place);
-const finished = () => app.until(`!!document.querySelector("#translate[popovertarget]") && document.getElementById("sides").hidden === false`, 60_000);
+const finished = () => app.until(`!document.getElementById("translate").classList.contains("running") && document.getElementById("translation").value.trim().length > 0`, 60_000);
 
-test("the menu opens above its button, inside the window", async () => {
+test("the language menu opens below its button, inside the window, with flags", async () => {
   await app.type(SENTENCE);
-  await app.click("translate");
-  await app.until(`document.getElementById("translate-into").matches(":popover-open")`);
-  assert.equal(await app.run(`(() => { const box = document.getElementById("translate-into").getBoundingClientRect();
-    return box.top >= 0 && box.left >= 0 && box.right <= innerWidth && box.bottom <= document.getElementById("translate").getBoundingClientRect().top; })()`), true);
+  await app.click("target-lang");
+  await app.until(`!document.getElementById("target-menu").hidden`);
+  assert.equal(await app.run(`(() => { const box = document.getElementById("target-menu").getBoundingClientRect();
+    return box.top >= document.getElementById("target-lang").getBoundingClientRect().bottom && box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight; })()`), true);
+  assert.equal(await app.run(`document.querySelectorAll("#target-menu .lang-flag svg").length > 0`), true);
+  await app.click("target-lang");
 });
 
-test("a text is translated, heard and made, and the original comes back", async () => {
-  await into("French");
+test("a text is translated into the right panel, heard and made, while the original stays on the left", async () => {
+  await pickTarget("French");
+  await app.click("translate");
   await finished();
-  assert.match(await value(), /port.*bateaux/i);
+  assert.equal(await sourceValue(), SENTENCE);
+  assert.match(await translatedValue(), /port.*bateaux/i);
   await app.click("preview");
   await app.until(`document.getElementById("preview").classList.contains("playing")`);
   await app.click("make");
   await app.until(`!!document.querySelector("#latest-files .done")`, 60_000);
   assert.match(readdirSync(made)[0], /port.*\.mp3$/i);
   await side(0);
-  assert.equal(await value(), SENTENCE);
+  assert.equal(await sourceValue(), SENTENCE);
+  assert.equal(await app.run(`document.getElementById("pane-left").classList.contains("audio-target")`), true);
   await side(1);
-  assert.match(await value(), /bateaux/i);
+  assert.match(await translatedValue(), /bateaux/i);
+  assert.equal(await app.run(`document.getElementById("pane-right").classList.contains("audio-target")`), true);
 });
 
-test("a stopped translation gives the original back", async () => {
+test("a stopped translation clears the right panel and keeps the original intact", async () => {
   await side(0);
   await app.type(`${SENTENCE} `.repeat(20));
-  await into("German");
+  await pickTarget("German");
+  await app.click("translate");
   await app.wait(1_500);
   await app.click("translate");
-  assert.equal(await value(), `${SENTENCE} `.repeat(20));
-  assert.equal(await app.run(`document.getElementById("sides").hidden`), true);
+  assert.equal(await sourceValue(), `${SENTENCE} `.repeat(20));
+  assert.equal(await translatedValue(), "");
 });
 
 test("a long text is translated with its MP3, and a stop leaves no file", async () => {
   const before = readdirSync(made);
   await app.type(Array.from({ length: 150 }, (_, index) => `Boat ${index} leaves the port.`).join("\n\n"));
-  await into("Spanish");
+  await pickTarget("Spanish");
+  await app.click("translate");
   await finished();
-  assert.equal(await app.run(`document.getElementById("text").readOnly`), true);
+  assert.equal(await app.run(`document.getElementById("translation").readOnly`), true);
   await app.click("make");
   await app.until(`/Translating/.test(document.querySelector("#latest-files .state").textContent)`);
   await app.run(`document.querySelector("#latest-files .job:not(.done) button").click()`);
@@ -74,9 +87,10 @@ test("a long text is translated with its MP3, and a stop leaves no file", async 
   assert.deepEqual(readdirSync(made), before);
   await side(0);
   await app.type(SENTENCE);
-  await into("Italian");
+  await pickTarget("Italian");
+  await app.click("translate");
   await finished();
-  assert.match(await value(), /porto/i);
+  assert.match(await translatedValue(), /porto/i);
 });
 
 test("the voices and the translation stay under 4 GB together", () => {

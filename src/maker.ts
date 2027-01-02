@@ -33,7 +33,7 @@ export class Maker {
     });
     this.make.addEventListener("click", () => {
       player.stop();
-      jobs.add({ ...editor.work, voices: { ...settings.voices }, speed: settings.speed, ...this.place });
+      jobs.add({ ...editor.work, voices: { ...settings.voices }, speed: 1, ...this.place });
       this.forgetName();
     });
     this.name.addEventListener("input", () => this.draw());
@@ -79,7 +79,7 @@ export class Maker {
       const { name, folder } = await invoke<{ name: string; folder: string }>("destination", { place: this.place, text: this.editor.title });
       if (asked !== this.asked) return;
       if (!this.name.value.trim()) this.name.placeholder = name.replace(/\.mp3$/, "");
-      this.say(t("length", { length: lengthText(seconds / this.settings.speed) }), `${folder}\\${name}`);
+      this.say(t("length", { length: lengthText(seconds) }), `${folder}\\${name}`);
     } catch (error) {
       if (asked === this.asked) this.say(errorText(error), "", true);
     }
@@ -89,8 +89,8 @@ export class Maker {
     this.onPreview();
     try {
       const { extract } = await this.editor.proposal();
-      const { voices, speed } = this.settings;
-      await this.player.play({ lines: extract.lines, voices: { ...voices }, speed }, (state) => this.show(state));
+      const { voices } = this.settings;
+      await this.player.play({ lines: extract.lines, voices: { ...voices }, speed: 1 }, (state) => this.show(state));
     } catch (error) {
       this.say(errorText(error), "", true);
     }

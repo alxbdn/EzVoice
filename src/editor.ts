@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
-import { isFrench, t } from "./i18n";
+import { flag } from "./flags";
+import { isFrench, languageName, t } from "./i18n";
 import type { Words } from "./jobs";
 import type { Extract } from "./player";
 import type { Language, Settings } from "./settings";
@@ -13,28 +14,47 @@ const FIRST: Language = isFrench ? "fr" : "en";
 
 export class Editor {
   private readonly field = byId<HTMLTextAreaElement>("text");
+  private readonly output = byId<HTMLTextAreaElement>("translation");
+  private readonly paneLeft = byId("pane-left");
+  private readonly paneRight = byId("pane-right");
+  private readonly srcLabel = byId("src-lang");
   private readonly status = byId("translating");
   private known: Promise<Proposal> | null = null;
-  private original = "";
   private translated: Translated | null = null;
   private turned = false;
+  private targetLanguage: Language = isFrench ? "en" : "fr";
+  private detectedSource: Language | null = null;
 
   constructor(private readonly settings: Settings, private readonly onChange: () => void) {
-    this.field.addEventListener("input", () => this.edited());
+    this.field.addEventListener("input", () => this.editedSource());
+    this.output.addEventListener("input", () => this.editedOutput());
     this.draw();
   }
 
   get empty(): boolean {
-    return (this.turned && !this.translated?.ready) || !this.field.value.trim();
+    if (this.turned) return !this.translated?.ready || !this.output.value.trim();
+    return !this.field.value.trim();
+  }
+
+  get sourceEmpty(): boolean {
+    return !this.field.value.trim();
+  }
+
+  get outputText(): string {
+    return this.output.value;
+  }
+
+  get sourceLanguage(): Language | null {
+    return this.settings.language ?? this.detectedSource;
   }
 
   get source(): Words {
-    return { text: this.turned ? this.original : this.field.value, language: this.settings.language, first: FIRST };
+    return { text: this.field.value, language: this.settings.language, first: FIRST };
   }
 
   get words(): Words {
     const { translated, source } = this;
-    return this.turned && translated ? { ...source, text: this.field.value, language: translated.into, first: translated.into } : source;
+    return this.turned && translated ? { ...source, text: this.output.value, language: translated.into, first: translated.into } : source;
   }
 
   get work(): { words: Words; into: Language | null } {
@@ -51,7 +71,18 @@ export class Editor {
   }
 
   get title(): string {
-    return this.field.value.trimStart().slice(0, LONGEST_TITLE);
+    return (this.turned ? this.output.value : this.field.value).trimStart().slice(0, LONGEST_TITLE);
+  }
+
+  setTargetLanguage(language: Language): void {
+    this.targetLanguage = language;
+  }
+
+  setSourceLanguage(language: Language | null): boolean {
+    if (this.detectedSource === language) return false;
+    this.detectedSource = language;
+    this.drawSourceLabel();
+    return true;
   }
 
   proposal(): Promise<Proposal> {
@@ -67,60 +98,78 @@ export class Editor {
   }
 
   startTranslation(into: Language): void {
-    this.turn(false);
     this.translated = { into, text: "", whole: false, ready: false };
-    this.turn(true);
+    this.turned = true;
+    this.output.value = "";
+    this.output.readOnly = true;
+    this.output.scrollTop = 0;
+    this.changed();
   }
 
   addTranslation(text: string): void {
-    if (this.translated) this.setTranslation({ ...this.translated, text: this.translated.text + text });
+    if (!this.translated) return;
+    this.translated = { ...this.translated, text: this.translated.text + text };
+    const { scrollTop } = this.output;
+    this.output.value = this.translated.text;
+    this.output.scrollTop = scrollTop;
   }
 
   endTranslation(text: string, whole: boolean): void {
-    if (this.translated) this.setTranslation({ ...this.translated, text, whole, ready: true });
+    if (this.translated) {
+      this.translated = { ...this.translated, text, whole, ready: true };
+      const { scrollTop } = this.output;
+      this.output.value = text;
+      this.output.readOnly = !whole;
+      this.output.scrollTop = scrollTop;
+    }
     this.changed();
   }
 
   forgetTranslation(): void {
-    this.turn(false);
     this.translated = null;
+    this.turned = false;
+    this.output.value = "";
+    this.output.readOnly = false;
     this.changed();
   }
 
   turn(turned: boolean): void {
-    if (!this.translated || turned === this.turned) return;
-    if (turned) this.original = this.field.value;
+    if (turned === this.turned) return;
+    if (turned && !this.translated?.ready) return;
     this.turned = turned;
-    this.field.value = turned ? this.translated.text : this.original;
-    this.field.readOnly = turned && !this.translated.whole;
-    this.field.setSelectionRange(0, 0);
-    this.field.scrollTop = 0;
     this.changed();
   }
 
-  private setTranslation(translated: Translated): void {
-    this.translated = translated;
-    if (!this.turned) return;
-    const { scrollTop } = this.field;
-    this.field.value = translated.text;
-    this.field.readOnly = !translated.whole;
-    this.field.scrollTop = scrollTop;
+  private editedSource(): void {
+    this.settings.language = null;
+    if (!this.field.value.trim()) this.detectedSource = null;
+    if (this.translated && (!this.translated.ready || !this.translated.whole)) {
+      this.translated = null;
+      this.turned = false;
+      this.output.value = "";
+      this.output.readOnly = false;
+    }
+    this.changed();
   }
 
-  private edited(): void {
-    this.settings.language = null;
-    if (this.turned && this.translated) this.translated.text = this.field.value;
-    else this.translated = null;
+  private editedOutput(): void {
+    if (this.output.readOnly) return;
+    if (this.output.value.trim()) {
+      const into = this.translated?.into ?? this.targetLanguage;
+      this.translated = { into, text: this.output.value, whole: true, ready: true };
+    } else {
+      this.translated = null;
+      this.turned = false;
+    }
     this.changed();
   }
 
   insert(added: string): void {
-    this.turn(false);
     const { selectionStart, selectionEnd, value } = this.field;
     const space = selectionStart > 0 && !/\s$/.test(value.slice(0, selectionStart)) && !/^\s/.test(added) ? " " : "";
     this.field.setRangeText(space + added, selectionStart, selectionEnd, "end");
     if (this.field.selectionEnd === this.field.value.length) this.field.scrollTop = this.field.scrollHeight;
-    this.edited();
+    this.editedSource();
   }
 
   focus(): void {
@@ -133,8 +182,18 @@ export class Editor {
     this.onChange();
   }
 
+  private drawSourceLabel(): void {
+    const language = this.sourceLanguage;
+    if (language) this.srcLabel.replaceChildren(flag(language), languageName(language));
+    else this.srcLabel.replaceChildren(t("original"));
+  }
+
   private draw(): void {
-    this.field.placeholder = this.turned ? "" : t("textHint");
+    this.field.placeholder = t("textHint");
+    this.output.placeholder = t("translationHint");
+    this.paneLeft.classList.toggle("audio-target", !this.turned);
+    this.paneRight.classList.toggle("audio-target", this.turned);
+    this.drawSourceLabel();
   }
 
   say(text: string, failed = false): void {

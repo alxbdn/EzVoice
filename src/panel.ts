@@ -4,35 +4,21 @@ import { languageName, t } from "./i18n";
 import { icon } from "./icons";
 import { type Language, LANGUAGES, saveSettings, type Settings, VOICES, voiceName } from "./settings";
 
-export interface PanelEvents { voices: () => boolean; language: () => boolean; speed: () => void; folder: () => void; sample: () => void }
+export interface PanelEvents {
+  voices: () => boolean;
+  language: (language: Language) => boolean;
+  folder: () => void;
+  sample: () => void;
+}
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 export class Panel {
-  private readonly speed = byId<HTMLInputElement>("speed");
-  private readonly fold = byId<HTMLButtonElement>("fold");
   private readonly sample = new Audio();
   private installed: readonly Language[] = LANGUAGES;
   private detected: readonly Language[] = [];
 
   constructor(private readonly settings: Settings, private readonly on: PanelEvents) {
-    this.speed.addEventListener("input", () => {
-      settings.speed = Number(this.speed.value);
-      this.sample.playbackRate = settings.speed;
-      this.drawSpeed();
-    });
-    this.speed.addEventListener("change", () => {
-      saveSettings(settings);
-      on.speed();
-    });
-    this.drawSpeed();
-    this.fold.append(icon("sidebar"));
-    this.fold.addEventListener("click", () => {
-      settings.folded = !settings.folded;
-      saveSettings(settings);
-      this.drawFold();
-    });
-    this.drawFold();
     this.drawFolder();
     this.show(LANGUAGES);
   }
@@ -56,7 +42,7 @@ export class Panel {
       this.settings.language = language;
       this.detected = [language];
       this.drawVoices();
-      if (this.on.language()) this.stopSample();
+      if (this.on.language(language)) this.stopSample();
       else this.hear(voice);
       return;
     }
@@ -73,21 +59,7 @@ export class Panel {
     if (!this.sample.paused && this.sample.src.endsWith(`/${voice}.mp3`)) return this.stopSample();
     this.on.sample();
     this.sample.src = `/samples/${voice}.mp3`;
-    this.sample.playbackRate = this.sample.defaultPlaybackRate = this.settings.speed;
     this.sample.play().catch(() => {});
-  }
-
-  private drawFold(): void {
-    const { folded } = this.settings;
-    document.body.classList.toggle("folded", folded);
-    this.fold.title = t(folded ? "showSettings" : "hideSettings");
-    this.fold.setAttribute("aria-label", this.fold.title);
-    this.fold.setAttribute("aria-expanded", String(!folded));
-  }
-
-  private drawSpeed(): void {
-    this.speed.value = String(this.settings.speed);
-    byId("speed-value").textContent = `${this.settings.speed.toLocaleString(undefined, { minimumFractionDigits: 2 })} ×`;
   }
 
   private async chooseFolder(): Promise<void> {
